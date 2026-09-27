@@ -40,7 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login(Login::class)
             ->profile(EditProfile::class)
-            ->brandLogo('/images/logo/laravelchezzy.png')
+            // ->brandLogo('/images/logo/laravelchezzy.png')
             ->brandLogoHeight('2.5rem')
             ->defaultThemeMode(ThemeMode::System)
             ->colors([
