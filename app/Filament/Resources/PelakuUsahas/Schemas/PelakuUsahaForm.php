@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\PelakuUsahas\Schemas;
 
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -18,19 +20,21 @@ class PelakuUsahaForm
                 TextInput::make('no_bpjs_ketenagakerjaan'),
                 TextInput::make('nama')
                     ->required(),
-                TextInput::make('profesi')
-                    ->required()
-                    ->default('Pembudidaya'),
+                Select::make('profesi_id')
+                    ->label('Profesi')
+                    ->relationship('profesi', 'nama_profesi')
+                    ->searchable()
+                    ->preload(),
                 TextInput::make('alamat_jalan'),
                 TextInput::make('rt'),
                 TextInput::make('kelurahan'),
                 TextInput::make('no_hp'),
-                \Filament\Forms\Components\Repeater::make('unit_budidayas')
+                Repeater::make('unit_budidayas')
                     ->relationship('unit_budidayas')
                     ->schema([
-                        \Filament\Forms\Components\TextInput::make('komoditas_budidaya'),
-                        \Filament\Forms\Components\TextInput::make('metode_budidaya'),
-                        \Filament\Forms\Components\TextInput::make('luas_area'),
+                        TextInput::make('komoditas_budidaya'),
+                        TextInput::make('metode_budidaya'),
+                        TextInput::make('luas_area'),
                     ])
                     ->columnSpanFull(),
             ]);

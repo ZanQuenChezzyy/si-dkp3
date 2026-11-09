@@ -2,21 +2,60 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kelompok extends Model
 {
     use HasFactory;
-    
+
     protected $guarded = [];
 
     protected $casts = [
         'tanggal_didirikan' => 'date',
+        'tanggal_pengesahan' => 'date',
+        'tanggal_status_berubah' => 'date',
     ];
+
+    /**
+     * Memeriksa apakah kelompok sudah memenuhi syarat minimal 1 tahun untuk revisi/mutasi data.
+     */
+    public function canRequestMutation(): bool
+    {
+        if ($this->status !== 'Aktif') {
+            return false;
+        }
+
+        $tanggalAcuan = $this->tanggal_pengesahan ?? $this->tanggal_didirikan ?? $this->created_at;
+        if (! $tanggalAcuan) {
+            return false;
+        }
+
+        return Carbon::parse($tanggalAcuan)->lte(now()->subYear());
+    }
+
+    /**
+     * Menghitung sisa hari hingga kelompok mencapai batas minimal 1 tahun masa registrasi.
+     */
+    public function sisaHariMenujuMutasi(): int
+    {
+        if ($this->canRequestMutation()) {
+            return 0;
+        }
+
+        $tanggalAcuan = $this->tanggal_pengesahan ?? $this->tanggal_didirikan ?? $this->created_at;
+        if (! $tanggalAcuan) {
+            return 365;
+        }
+
+        $targetDate = Carbon::parse($tanggalAcuan)->addYear();
+
+        return max(0, (int) ceil(now()->diffInDays($targetDate, false)));
+    }
 
     public function penyuluh(): BelongsTo
     {

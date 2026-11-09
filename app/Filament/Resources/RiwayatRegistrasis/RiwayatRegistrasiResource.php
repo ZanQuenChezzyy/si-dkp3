@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class RiwayatRegistrasiResource extends Resource
 {
@@ -37,26 +38,26 @@ class RiwayatRegistrasiResource extends Resource
         ];
     }
 
-    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
-        
+
         $user = auth()->user();
         if ($user && $user->hasRole('Ketua Kelompok')) {
             $kelompokIds = $user->pelakuUsaha?->kelompoks()->pluck('kelompoks.id') ?? [];
             $query->whereIn('kelompok_id', $kelompokIds);
         }
-        
+
         return $query;
     }
 
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListRiwayatRegistrasis::route('/'),
-            'create' => Pages\CreateRiwayatRegistrasi::route('/create'),
+            'index' => ListRiwayatRegistrasis::route('/'),
+            'create' => CreateRiwayatRegistrasi::route('/create'),
             'view' => Pages\ViewRiwayatRegistrasi::route('/{record}'),
-            'edit' => Pages\EditRiwayatRegistrasi::route('/{record}/edit'),
+            'edit' => EditRiwayatRegistrasi::route('/{record}/edit'),
         ];
     }
 }

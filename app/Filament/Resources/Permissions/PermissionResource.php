@@ -23,23 +23,32 @@ class PermissionResource extends Resource
     protected static ?string $model = Permission::class;
 
     protected static ?string $cluster = RolePermissionCluster::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
+
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Key;
+
     protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Start;
+
     public static function getNavigationLabel(): string
     {
         return __('permission.permission_label');
     }
+
     public static function getModelLabel(): string
     {
         return __('permission.permission_label');
     }
+
     public static function getPluralModelLabel(): string
     {
         return __('permission.permissions');
     }
+
     protected static ?string $recordTitleAttribute = 'name';
+
     protected static ?int $navigationSort = 19;
+
     protected static ?string $slug = 'permissions';
 
     public static function form(Schema $schema): Schema

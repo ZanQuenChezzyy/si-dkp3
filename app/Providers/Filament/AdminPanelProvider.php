@@ -66,7 +66,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->when(
                 $themePlugin,
-                fn(Panel $panel) => $panel->plugins([$themePlugin])
+                fn (Panel $panel) => $panel->plugins([$themePlugin])
             )
             // FOOTER PLUGIN
             ->plugins([
@@ -75,7 +75,7 @@ class AdminPanelProvider extends PanelProvider
                     ->withSentence('LaravelChezzy. All rights reserved.'),
                 AuthDesignerPlugin::make()
                     ->defaults(
-                        fn($config) => $config
+                        fn ($config) => $config
                             ->media(asset('images/auth/background-auth.png'))
                             ->mediaPosition(MediaPosition::Left)
                             ->blur(0)
@@ -83,7 +83,7 @@ class AdminPanelProvider extends PanelProvider
                     )
                     ->themeToggle(),
                 StickyTableHeaderPlugin::make()
-                    ->shouldScrollToTopOnPageChanged(enabled: true, behavior: "smooth"),
+                    ->shouldScrollToTopOnPageChanged(enabled: true, behavior: 'smooth'),
             ])
             ->middleware([
                 EncryptCookies::class,

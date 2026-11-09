@@ -21,24 +21,34 @@ use Filament\Tables\Table;
 class RoleResource extends Resource
 {
     protected static ?string $model = Role::class;
+
     protected static ?string $cluster = RolePermissionCluster::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Identification;
+
     protected static ?SubNavigationPosition $subNavigationPosition = SubNavigationPosition::Start;
+
     public static function getNavigationLabel(): string
     {
         return __('role.role_label');
     }
+
     public static function getModelLabel(): string
     {
         return __('role.role_label');
     }
+
     public static function getPluralModelLabel(): string
     {
         return __('role.roles');
     }
+
     protected static ?string $recordTitleAttribute = 'name';
+
     protected static ?int $navigationSort = 18;
+
     protected static ?string $slug = 'roles';
 
     public static function form(Schema $schema): Schema

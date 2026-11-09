@@ -38,16 +38,18 @@ class ChezzyModel extends Command
 
         if (empty($models)) {
             $this->info("\033[31m Tidak ada model yang ditambahkan. Proses dibatalkan.\033[0m");
+
             return;
         }
 
         $this->info(" \033[37mModel yang akan Dibuat :\033[0m");
         foreach ($models as $index => $model) {
-            $this->line(" [\033[33m" . ($index + 1) . "\033[0m] \033[33m$model\033[0m");
+            $this->line(" [\033[33m".($index + 1)."\033[0m] \033[33m$model\033[0m");
         }
 
-        if (!$this->confirm("\033[36mApakah Anda ingin melanjutkan pembuatan model ini\033[0m \033[37m?", true)) {
+        if (! $this->confirm("\033[36mApakah Anda ingin melanjutkan pembuatan model ini\033[0m \033[37m?", true)) {
             $this->warn("\033[31m Proses dibatalkan.\033[0m");
+
             return;
         }
 
@@ -60,15 +62,15 @@ class ChezzyModel extends Command
         foreach ($models as $model) {
             $index++;
 
-            $progressBar = str_repeat('=', intval(($index / $totalModels) * $progressWidth)) . ">" . str_repeat('-', $progressWidth - intval(($index / $totalModels) * $progressWidth));
+            $progressBar = str_repeat('=', intval(($index / $totalModels) * $progressWidth)).'>'.str_repeat('-', $progressWidth - intval(($index / $totalModels) * $progressWidth));
 
             if ($index === $totalModels) {
-                $progressText = " $index/$totalModels [$progressBar]  " . intval(($index / $totalModels) * 100) . "% \033[36mBerhasil\033[0m";
+                $progressText = " $index/$totalModels [$progressBar]  ".intval(($index / $totalModels) * 100)."% \033[36mBerhasil\033[0m";
             } else {
-                $progressText = " $index/$totalModels [$progressBar]  " . intval(($index / $totalModels) * 100) . "% \033[33mMembuat model $model\033[0m";
+                $progressText = " $index/$totalModels [$progressBar]  ".intval(($index / $totalModels) * 100)."% \033[33mMembuat model $model\033[0m";
             }
 
-            $this->output->write("\033[2K\r" . str_pad($progressText, 100));
+            $this->output->write("\033[2K\r".str_pad($progressText, 100));
 
             // Menggunakan Laravel Artisan Call (Lebih aman dari exec)
             $exitCode = $this->callSilent('make:model', [
@@ -86,7 +88,7 @@ class ChezzyModel extends Command
         $this->output->write("\033[?25h");
 
         $this->newLine(2);
-        $this->info("\033[36m Model\033[0m \033[37m[\033[0m\033[36m" . implode(', ', $models) . "\033[0m\033[37m]\033[0m \033[36mberhasil dibuat dengan standar Laravel 13.\033[0m");
+        $this->info("\033[36m Model\033[0m \033[37m[\033[0m\033[36m".implode(', ', $models)."\033[0m\033[37m]\033[0m \033[36mberhasil dibuat dengan standar Laravel 13.\033[0m");
     }
 
     private function updateModelFile(string $model): void

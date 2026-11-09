@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\RiwayatRegistrasis\Schemas;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -33,22 +35,54 @@ class RiwayatRegistrasiForm
                                 ->default(now())
                                 ->required(),
                             Select::make('status_pengajuan')
-                                ->label('Status')
+                                ->label('Status Alur')
                                 ->options([
-                                    'Proses' => 'Proses (Menunggu Review)',
-                                    'Diterima' => 'Diterima (Disetujui)',
-                                    'Ditolak' => 'Ditolak (Perlu Revisi)',
+                                    'Verifikasi Lapangan' => '1. Verifikasi Lapangan (Penyuluh)',
+                                    'Verifikasi Staf' => '2. Verifikasi Berkas (Staf)',
+                                    'Persetujuan Kabid' => '3. Persetujuan Kabid',
+                                    'Menunggu TTD Kadis' => '4. Menunggu TTD Kadis',
+                                    'Selesai' => '5. Selesai / Terdaftar',
+                                    'Ditolak' => 'Ditolak',
                                 ])
                                 ->required()
-                                ->default('Proses'),
-                        ])
+                                ->default('Verifikasi Lapangan'),
+                            TextInput::make('nomor_sk')
+                                ->label('Nomor SK Registrasi (Bila ada)'),
+                        ]),
                     ]),
+
+                Section::make('Catatan Alur Verifikasi')
+                    ->description('Catatan berjenjang dari masing-masing pejabat/petugas yang berwenang.')
+                    ->schema([
+                        Grid::make(2)->schema([
+                            Textarea::make('catatan_penyuluh')
+                                ->label('Catatan Penyuluh Lapangan')
+                                ->rows(2),
+                            Textarea::make('catatan_staf')
+                                ->label('Catatan Staf Pembudidaya')
+                                ->rows(2),
+                            Textarea::make('catatan_kabid')
+                                ->label('Disposisi / Catatan Kabid')
+                                ->rows(2),
+                            Textarea::make('catatan_penolakan')
+                                ->label('Alasan Penolakan (Bila Ditolak)')
+                                ->rows(2),
+                            FileUpload::make('berkas_sk_final')
+                                ->label('Berkas SK Resmi (TTD Kadis)')
+                                ->directory('sk_final')
+                                ->disk('public')
+                                ->downloadable()
+                                ->openable()
+                                ->columnSpanFull(),
+                        ]),
+                    ])
+                    ->collapsible(),
 
                 Section::make('Dokumen Legalitas')
                     ->description('Berkas-berkas pendukung yang diunggah oleh pemohon.')
                     ->schema([
                         Grid::make(2)->schema([
-                            \Filament\Forms\Components\FileUpload::make('berkas_berita_acara')
+                            FileUpload::make('berkas_berita_acara')
                                 ->label('Berita Acara Pembentukan')
                                 ->directory('legalitas')
                                 ->disk('public')
@@ -56,7 +90,7 @@ class RiwayatRegistrasiForm
                                 ->maxSize(2048)
                                 ->downloadable()
                                 ->openable(),
-                            \Filament\Forms\Components\FileUpload::make('berkas_sk_kelurahan')
+                            FileUpload::make('berkas_sk_kelurahan')
                                 ->label('SK Kelurahan / Desa')
                                 ->directory('legalitas')
                                 ->disk('public')
@@ -64,7 +98,7 @@ class RiwayatRegistrasiForm
                                 ->maxSize(2048)
                                 ->downloadable()
                                 ->openable(),
-                            \Filament\Forms\Components\FileUpload::make('berkas_keterangan_usaha')
+                            FileUpload::make('berkas_keterangan_usaha')
                                 ->label('Surat Keterangan Usaha')
                                 ->directory('legalitas')
                                 ->disk('public')
@@ -72,7 +106,7 @@ class RiwayatRegistrasiForm
                                 ->maxSize(2048)
                                 ->downloadable()
                                 ->openable(),
-                            \Filament\Forms\Components\FileUpload::make('berkas_profil_dokumentasi')
+                            FileUpload::make('berkas_profil_dokumentasi')
                                 ->label('Profil / Dokumentasi Kelompok')
                                 ->directory('legalitas')
                                 ->disk('public')
@@ -80,7 +114,7 @@ class RiwayatRegistrasiForm
                                 ->maxSize(2048)
                                 ->downloadable()
                                 ->openable(),
-                        ])
+                        ]),
                     ])
                     ->collapsible(),
             ]);

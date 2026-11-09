@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class KelompokResource extends Resource
 {
@@ -37,16 +38,16 @@ class KelompokResource extends Resource
         ];
     }
 
-    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery();
-        
+
         $user = auth()->user();
         if ($user && $user->hasRole('Ketua Kelompok')) {
             $kelompokIds = $user->pelakuUsaha?->kelompoks()->pluck('kelompoks.id') ?? [];
             $query->whereIn('id', $kelompokIds);
         }
-        
+
         return $query;
     }
 

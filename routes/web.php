@@ -1,9 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Livewire\RegisterPokdakan;
 use App\Livewire\CekStatusRegistrasi;
+use App\Livewire\RegisterPokdakan;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');

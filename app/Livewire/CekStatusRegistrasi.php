@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\AnggotaKelompok;
 use App\Models\PelakuUsaha;
 use App\Models\RiwayatRegistrasi;
 use Livewire\Attributes\Layout;
@@ -14,6 +15,7 @@ class CekStatusRegistrasi extends Component
     public $nik;
 
     public $hasil = null;
+
     public $errorMessage = '';
 
     public function cari()
@@ -24,18 +26,23 @@ class CekStatusRegistrasi extends Component
 
         $pelakuUsaha = PelakuUsaha::where('nik', $this->nik)->first();
 
-        if (!$pelakuUsaha) {
+        if (! $pelakuUsaha) {
             $this->errorMessage = 'NIK tidak ditemukan di sistem kami.';
+
             return;
         }
 
         // Cari ketua kelompok
-        $ketua = \App\Models\AnggotaKelompok::where('pelaku_usaha_id', $pelakuUsaha->id)
-            ->where('jabatan', 'Ketua')
+        $ketua = AnggotaKelompok::where('pelaku_usaha_id', $pelakuUsaha->id)
+            ->where(function ($q) {
+                $q->where('jabatan', 'Ketua')
+                    ->orWhere('jabatan', 'like', '%Ketua%');
+            })
             ->first();
 
-        if (!$ketua) {
+        if (! $ketua) {
             $this->errorMessage = 'NIK ini tidak terdaftar sebagai Ketua Kelompok.';
+
             return;
         }
 
@@ -46,8 +53,9 @@ class CekStatusRegistrasi extends Component
             ->orderBy('created_at', 'desc')
             ->first();
 
-        if (!$riwayat) {
+        if (! $riwayat) {
             $this->errorMessage = 'Belum ada riwayat pendaftaran untuk kelompok ini.';
+
             return;
         }
 
@@ -55,8 +63,12 @@ class CekStatusRegistrasi extends Component
             'nama_kelompok' => $kelompok->nama_kelompok,
             'status' => $riwayat->status_pengajuan,
             'tanggal' => $riwayat->tanggal_pengajuan,
-            'email' => $pelakuUsaha->user ? $pelakuUsaha->user->email : $pelakuUsaha->nik . '@pokdakan.bontang.go.id',
+            'email' => $pelakuUsaha->user ? $pelakuUsaha->user->email : $pelakuUsaha->nik.'@pokdakan.bontang.go.id',
             'nik' => $pelakuUsaha->nik,
+            'nomor_sk' => $riwayat->nomor_sk,
+            'berkas_sk_final' => $riwayat->berkas_sk_final,
+            'catatan_penolakan' => $riwayat->catatan_penolakan,
+            'status_kelompok' => $kelompok->status,
         ];
     }
 

@@ -20,23 +20,32 @@ use UnitEnum;
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
+
     protected static string|UnitEnum|null $navigationGroup = 'Kelola Pengguna';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+
     protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Users;
+
     public static function getNavigationLabel(): string
     {
         return __('user.user_label');
     }
+
     public static function getModelLabel(): string
     {
         return __('user.user_label');
     }
+
     public static function getPluralModelLabel(): string
     {
         return __('user.users');
     }
+
     protected static ?string $recordTitleAttribute = 'name';
+
     protected static ?int $navigationSort = 21;
+
     protected static ?string $slug = 'users';
 
     public static function form(Schema $schema): Schema
