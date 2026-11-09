@@ -47,8 +47,7 @@ class RiwayatRegistrasisTable
                     ->label('Status Alur')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'Verifikasi Lapangan' => 'warning',
-                        'Verifikasi Staf' => 'info',
+                        'Verifikasi Staf', 'Proses' => 'info',
                         'Persetujuan Kabid' => 'primary',
                         'Menunggu TTD Kadis' => 'purple',
                         'Selesai', 'Diterima' => 'success',
@@ -79,11 +78,10 @@ class RiwayatRegistrasisTable
                 SelectFilter::make('status_pengajuan')
                     ->label('Filter Status')
                     ->options([
-                        'Verifikasi Lapangan' => '1. Verifikasi Lapangan (Penyuluh)',
-                        'Verifikasi Staf' => '2. Verifikasi Berkas (Staf)',
-                        'Persetujuan Kabid' => '3. Persetujuan Kabid',
-                        'Menunggu TTD Kadis' => '4. Menunggu TTD Kadis',
-                        'Selesai' => '5. Selesai / Terdaftar',
+                        'Verifikasi Staf' => '1. Verifikasi Berkas (Staf Kantor)',
+                        'Persetujuan Kabid' => '2. Persetujuan Kabid',
+                        'Menunggu TTD Kadis' => '3. Menunggu TTD Kadis',
+                        'Selesai' => '4. Selesai / Terdaftar & Rekap',
                         'Ditolak' => 'Ditolak',
                     ]),
                 SelectFilter::make('jenis_permohonan')
@@ -96,42 +94,10 @@ class RiwayatRegistrasisTable
             ->recordActions([
                 ActionGroup::make([
                     // ==========================================
-                    // TAHAP 1: Verifikasi Lapangan oleh Penyuluh
-                    // ==========================================
-                    Action::make('verifikasi_lapangan')
-                        ->label('1. Verifikasi Lapangan (Penyuluh)')
-                        ->icon('heroicon-o-magnifying-glass')
-                        ->color('warning')
-                        ->modalHeading('Verifikasi Lapangan oleh Penyuluh')
-                        ->modalDescription('Pastikan telah melakukan pengecekan fisik/lapangan mengenai kebenaran kelompok dan sarana budidaya.')
-                        ->form([
-                            Textarea::make('catatan_penyuluh')
-                                ->label('Catatan / Hasil Verifikasi Lapangan')
-                                ->placeholder('Contoh: Data anggota dan titik koordinat budidaya telah dicek langsung di lapangan dan dinyatakan valid.')
-                                ->required(),
-                        ])
-                        ->action(function ($record, array $data) {
-                            $record->update([
-                                'status_pengajuan' => 'Verifikasi Staf',
-                                'catatan_penyuluh' => $data['catatan_penyuluh'],
-                                'tanggal_verifikasi_penyuluh' => now(),
-                            ]);
-
-                            Notification::make()
-                                ->title('Verifikasi Lapangan Berhasil Disimpan')
-                                ->body('Status dilanjutkan ke: Verifikasi Berkas oleh Staf Kantor.')
-                                ->success()
-                                ->send();
-                        })
-                        ->visible(fn ($record) => in_array($record->status_pengajuan, ['Verifikasi Lapangan', 'Proses'])
-                            && (auth()->user()?->hasAnyRole(['Administrator', 'Penyuluh']) || auth()->user()?->hasPermissionTo('Verifikasi Lapangan Pokdakan'))
-                        ),
-
-                    // ==========================================
-                    // TAHAP 2: Verifikasi Berkas oleh Staf Kantor
+                    // TAHAP 1: Verifikasi Berkas oleh Staf Kantor
                     // ==========================================
                     Action::make('verifikasi_staf')
-                        ->label('2. Verifikasi Berkas (Staf Kantor)')
+                        ->label('1. Verifikasi Berkas (Staf Kantor)')
                         ->icon('heroicon-o-clipboard-document-check')
                         ->color('info')
                         ->modalHeading('Verifikasi Berkas Kantor oleh Staf Pembudidaya')
@@ -155,15 +121,15 @@ class RiwayatRegistrasisTable
                                 ->success()
                                 ->send();
                         })
-                        ->visible(fn ($record) => $record->status_pengajuan === 'Verifikasi Staf'
+                        ->visible(fn ($record) => in_array($record->status_pengajuan, ['Verifikasi Staf', 'Proses'])
                             && (auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya']) || auth()->user()?->hasPermissionTo('Verifikasi Berkas Pokdakan'))
                         ),
 
                     // ==========================================
-                    // TAHAP 3: Telaah & Persetujuan oleh Kabid
+                    // TAHAP 2: Telaah & Persetujuan oleh Kabid
                     // ==========================================
                     Action::make('persetujuan_kabid')
-                        ->label('3. Setujui Pengajuan (Kabid)')
+                        ->label('2. Setujui Pengajuan (Kabid)')
                         ->icon('heroicon-o-shield-check')
                         ->color('primary')
                         ->modalHeading('Persetujuan Kepala Bidang Perikanan Budidaya')
@@ -192,10 +158,10 @@ class RiwayatRegistrasisTable
                         ),
 
                     // ==========================================
-                    // TAHAP 4 & 5: Penandatanganan Kadis & Rekap
+                    // TAHAP 3: Penandatanganan Kadis & Rekap
                     // ==========================================
                     Action::make('ttd_kadis')
-                        ->label('4. TTD Kadis & Terbitkan SK')
+                        ->label('3. TTD Kadis & Terbitkan SK')
                         ->icon('heroicon-o-pencil-square')
                         ->color('success')
                         ->modalHeading('Pengesahan & TTD Kepala Dinas')

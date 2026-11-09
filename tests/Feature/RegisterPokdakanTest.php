@@ -115,8 +115,8 @@ test('registrasi pokdakan berhasil menyimpan data ketua dan anggota yang disatuk
     expect($anggotaKelompokAnggota)->not->toBeNull()
         ->and($anggotaKelompokAnggota->jabatan)->toBe('Anggota');
 
-    // Verifikasi Riwayat Registrasi masuk tahap 1: Verifikasi Lapangan
+    // Verifikasi Riwayat Registrasi masuk tahap 1: Verifikasi Staf Kantor
     $riwayat = RiwayatRegistrasi::where('kelompok_id', $kelompok->id)->first();
     expect($riwayat)->not->toBeNull()
-        ->and($riwayat->status_pengajuan)->toBe('Verifikasi Lapangan');
+        ->and($riwayat->status_pengajuan)->toBe('Verifikasi Staf');
 });

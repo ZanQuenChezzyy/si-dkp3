@@ -145,10 +145,10 @@
                 <div class="space-y-2.5">
                     <h5 class="text-xs font-semibold text-white tracking-wider uppercase">Alur Verifikasi</h5>
                     <ul class="space-y-1 text-[11px] sm:text-xs text-slate-400">
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 1. Verifikasi Penyuluh Lapangan</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> 2. Verifikasi Staf Kantor</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 3. Persetujuan Kabid</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4. Pengesahan SK & TTD Kadis</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 1. Verifikasi Staf Kantor</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> 2. Persetujuan Kabid</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 3. Pengesahan & TTD Kadis</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4. SK Terbit & Rekap Data</li>
                     </ul>
                 </div>
             </div>

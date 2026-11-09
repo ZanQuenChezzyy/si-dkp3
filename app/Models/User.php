@@ -47,7 +47,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return $this->hasRole([
             'Administrator',
             'Staf Pembudidaya',
-            'Penyuluh',
             'Kabid',
             'Kadis',
             'Ketua Kelompok',

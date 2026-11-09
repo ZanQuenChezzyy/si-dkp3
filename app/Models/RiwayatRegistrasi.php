@@ -14,7 +14,6 @@ class RiwayatRegistrasi extends Model
 
     protected $casts = [
         'tanggal_pengajuan' => 'date',
-        'tanggal_verifikasi_penyuluh' => 'datetime',
         'tanggal_verifikasi_staf' => 'datetime',
         'tanggal_persetujuan_kabid' => 'datetime',
         'tanggal_ttd_kadis' => 'datetime',

@@ -37,15 +37,14 @@ class RiwayatRegistrasiForm
                             Select::make('status_pengajuan')
                                 ->label('Status Alur')
                                 ->options([
-                                    'Verifikasi Lapangan' => '1. Verifikasi Lapangan (Penyuluh)',
-                                    'Verifikasi Staf' => '2. Verifikasi Berkas (Staf)',
-                                    'Persetujuan Kabid' => '3. Persetujuan Kabid',
-                                    'Menunggu TTD Kadis' => '4. Menunggu TTD Kadis',
-                                    'Selesai' => '5. Selesai / Terdaftar',
+                                    'Verifikasi Staf' => '1. Verifikasi Berkas (Staf)',
+                                    'Persetujuan Kabid' => '2. Persetujuan Kabid',
+                                    'Menunggu TTD Kadis' => '3. Menunggu TTD Kadis',
+                                    'Selesai' => '4. Selesai / Terdaftar',
                                     'Ditolak' => 'Ditolak',
                                 ])
                                 ->required()
-                                ->default('Verifikasi Lapangan'),
+                                ->default('Verifikasi Staf'),
                             TextInput::make('nomor_sk')
                                 ->label('Nomor SK Registrasi (Bila ada)'),
                         ]),
@@ -55,9 +54,6 @@ class RiwayatRegistrasiForm
                     ->description('Catatan berjenjang dari masing-masing pejabat/petugas yang berwenang.')
                     ->schema([
                         Grid::make(2)->schema([
-                            Textarea::make('catatan_penyuluh')
-                                ->label('Catatan Penyuluh Lapangan')
-                                ->rows(2),
                             Textarea::make('catatan_staf')
                                 ->label('Catatan Staf Pembudidaya')
                                 ->rows(2),

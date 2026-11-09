@@ -117,7 +117,7 @@
                 
                 <!-- Hero Subtitle -->
                 <p class="max-w-3xl mx-auto text-sm sm:text-lg md:text-xl text-slate-300/90 font-normal leading-relaxed sm:leading-relaxed">
-                    Solusi terpadu pembentukan, verifikasi berjenjang oleh Penyuluh hingga pengesahan SK Kepala Dinas, serta pencatatan mutasi kelompok pembudidaya ikan secara transparan dan akurat.
+                    Solusi terpadu pembentukan, verifikasi berjenjang oleh Staf Pembudidaya hingga pengesahan SK Kepala Dinas, serta pencatatan mutasi kelompok pembudidaya ikan secara transparan dan akurat.
                 </p>
                 
                 <!-- CTA Action Buttons -->
@@ -138,7 +138,7 @@
                 <!-- Quick Stats -->
                 <div class="pt-12 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 border-t border-slate-900 max-w-4xl mx-auto text-left">
                     <div class="bg-slate-900/40 border border-slate-800/60 rounded-2xl p-4 sm:p-5">
-                        <div class="text-xl sm:text-2xl font-bold text-white mb-1">5 Tahapan</div>
+                        <div class="text-xl sm:text-2xl font-bold text-white mb-1">4 Tahapan</div>
                         <div class="text-xs text-slate-400">Verifikasi Berjenjang Resmi</div>
                     </div>
                     <div class="bg-slate-900/40 border border-slate-800/60 rounded-2xl p-4 sm:p-5">
@@ -165,49 +165,33 @@
                     <h2 class="text-xs font-bold uppercase tracking-widest text-cyan-400 mb-2">Proses Transparan & Terarah</h2>
                     <h3 class="text-2xl sm:text-4xl font-extrabold text-white">Alur Verifikasi Pendaftaran Pokdakan</h3>
                     <p class="text-slate-400 text-sm sm:text-base mt-3">
-                        Setiap pendaftaran diperiksa secara berjenjang mulai dari fakta lapangan hingga pengesahan tanda tangan Kepala Dinas.
+                        Setiap pendaftaran diperiksa secara berjenjang mulai dari verifikasi berkas kantor hingga pengesahan tanda tangan Kepala Dinas.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     
-                    <!-- Card 1: Penyuluh -->
-                    <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 relative group hover:border-cyan-500/50 hover:bg-slate-900/70 transition-all flex flex-col justify-between">
-                        <div>
-                            <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 font-extrabold flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                                1
-                            </div>
-                            <h4 class="text-lg font-bold text-white mb-2">Verifikasi Lapangan</h4>
-                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                Penyuluh turun ke lokasi budidaya untuk mengecek fisik sarana, kebenaran kelompok, dan personil.
-                            </p>
-                        </div>
-                        <div class="mt-6 pt-3 border-t border-slate-800/60 text-[11px] font-semibold text-amber-400">
-                            Penyuluh Lapangan
-                        </div>
-                    </div>
-
-                    <!-- Card 2: Staf Kantor -->
+                    <!-- Card 1: Staf Kantor -->
                     <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 relative group hover:border-cyan-500/50 hover:bg-slate-900/70 transition-all flex flex-col justify-between">
                         <div>
                             <div class="w-10 h-10 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-400 font-extrabold flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                                2
+                                1
                             </div>
-                            <h4 class="text-lg font-bold text-white mb-2">Verifikasi Kantor</h4>
+                            <h4 class="text-lg font-bold text-white mb-2">Verifikasi Berkas</h4>
                             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                Staf pembudidaya di kantor memeriksa keabsahan berkas Berita Acara, SK Kelurahan, dan NIK pengurus.
+                                Staf pembudidaya di kantor memeriksa keabsahan berkas Berita Acara, SK Kelurahan, Surat Usaha, dan NIK pengurus.
                             </p>
                         </div>
                         <div class="mt-6 pt-3 border-t border-slate-800/60 text-[11px] font-semibold text-blue-400">
-                            Staf Pembudidaya
+                            Staf Pembudidaya (Kantor)
                         </div>
                     </div>
 
-                    <!-- Card 3: Kabid -->
+                    <!-- Card 2: Kabid -->
                     <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 relative group hover:border-cyan-500/50 hover:bg-slate-900/70 transition-all flex flex-col justify-between">
                         <div>
                             <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-extrabold flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                                3
+                                2
                             </div>
                             <h4 class="text-lg font-bold text-white mb-2">Persetujuan Kabid</h4>
                             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
@@ -219,11 +203,11 @@
                         </div>
                     </div>
 
-                    <!-- Card 4: Kadis -->
+                    <!-- Card 3: Kadis -->
                     <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 relative group hover:border-cyan-500/50 hover:bg-slate-900/70 transition-all flex flex-col justify-between">
                         <div>
                             <div class="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-400 font-extrabold flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                                4
+                                3
                             </div>
                             <h4 class="text-lg font-bold text-white mb-2">Pengesahan Kadis</h4>
                             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
@@ -235,19 +219,19 @@
                         </div>
                     </div>
 
-                    <!-- Card 5: Rekap -->
+                    <!-- Card 4: Rekap -->
                     <div class="bg-slate-900/40 border border-slate-800 rounded-3xl p-6 relative group hover:border-cyan-500/50 hover:bg-slate-900/70 transition-all flex flex-col justify-between">
                         <div>
                             <div class="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-extrabold flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                                5
+                                4
                             </div>
                             <h4 class="text-lg font-bold text-white mb-2">SK Terbit & Rekap</h4>
                             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                Dokumen kembali ke staf kantor, status kelompok AKTIF, akun portal dibuat, dan data masuk rekap laporan.
+                                Dokumen kembali ke staf kantor, status kelompok AKTIF, akun portal dibuat, dan data masuk rekap laporan Excel.
                             </p>
                         </div>
                         <div class="mt-6 pt-3 border-t border-slate-800/60 text-[11px] font-semibold text-emerald-400">
-                            Selesai / Terdaftar
+                            Selesai / Terdaftar & Rekap
                         </div>
                     </div>
 
@@ -362,10 +346,10 @@
                 <div class="space-y-2.5">
                     <h5 class="text-xs font-semibold text-white tracking-wider uppercase">Alur Verifikasi</h5>
                     <ul class="space-y-1 text-[11px] sm:text-xs text-slate-400">
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 1. Verifikasi Penyuluh Lapangan</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> 2. Verifikasi Staf Kantor</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 3. Persetujuan Kabid</li>
-                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4. Pengesahan SK & TTD Kadis</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 1. Verifikasi Staf Kantor</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> 2. Persetujuan Kabid</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span> 3. Pengesahan & TTD Kadis</li>
+                        <li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4. SK Terbit & Rekap Data</li>
                     </ul>
                 </div>
             </div>

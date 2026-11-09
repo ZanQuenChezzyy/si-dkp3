@@ -25,12 +25,10 @@ class UserRolePermissionSeeder extends Seeder
             // Resource Permissions
             'View Any Kelompok', 'View Kelompok', 'Create Kelompok', 'Update Kelompok', 'Delete Kelompok',
             'View Any Pelaku Usaha', 'View Pelaku Usaha', 'Create Pelaku Usaha', 'Update Pelaku Usaha', 'Delete Pelaku Usaha',
-            'View Any Penyuluh', 'View Penyuluh', 'Create Penyuluh', 'Update Penyuluh', 'Delete Penyuluh',
             'View Any Profesi', 'View Profesi', 'Create Profesi', 'Update Profesi', 'Delete Profesi',
             'View Any Riwayat Registrasi', 'View Riwayat Registrasi', 'Create Riwayat Registrasi', 'Update Riwayat Registrasi', 'Delete Riwayat Registrasi',
 
             // Workflow Stage Permissions
-            'Verifikasi Lapangan Pokdakan',   // Dilakukan Penyuluh di lapangan
             'Verifikasi Berkas Pokdakan',     // Dilakukan Staf Pembudidaya di kantor
             'Persetujuan Kabid Pokdakan',     // Dilakukan Kabid
             'TTD Kadis Pokdakan',             // Dilakukan Kadis
@@ -54,7 +52,6 @@ class UserRolePermissionSeeder extends Seeder
             'Staf Pembudidaya' => [
                 'View Any Kelompok', 'View Kelompok', 'Create Kelompok', 'Update Kelompok', 'Delete Kelompok',
                 'View Any Pelaku Usaha', 'View Pelaku Usaha', 'Create Pelaku Usaha', 'Update Pelaku Usaha',
-                'View Any Penyuluh', 'View Penyuluh',
                 'View Any Profesi', 'View Profesi', 'Create Profesi', 'Update Profesi',
                 'View Any Riwayat Registrasi', 'View Riwayat Registrasi', 'Create Riwayat Registrasi', 'Update Riwayat Registrasi',
                 'Verifikasi Berkas Pokdakan',
@@ -63,13 +60,6 @@ class UserRolePermissionSeeder extends Seeder
                 'Kelola Status Kelompok',
                 'Rekap Laporan Pokdakan',
                 'Ajukan Mutasi Pokdakan',
-            ],
-
-            'Penyuluh' => [
-                'View Any Kelompok', 'View Kelompok',
-                'View Any Pelaku Usaha', 'View Pelaku Usaha',
-                'View Any Riwayat Registrasi', 'View Riwayat Registrasi',
-                'Verifikasi Lapangan Pokdakan',
             ],
 
             'Kabid' => [
@@ -117,12 +107,6 @@ class UserRolePermissionSeeder extends Seeder
                 'role' => 'Staf Pembudidaya',
             ],
             [
-                'name' => 'Penyuluh Perikanan Lapangan',
-                'email' => 'penyuluh@dkp3.bontang.go.id',
-                'password' => Hash::make('12345678'),
-                'role' => 'Penyuluh',
-            ],
-            [
                 'name' => 'Kepala Bidang Perikanan Budidaya',
                 'email' => 'kabid@dkp3.bontang.go.id',
                 'password' => Hash::make('12345678'),
@@ -147,5 +131,13 @@ class UserRolePermissionSeeder extends Seeder
 
             $user->syncRoles([$userData['role']]);
         }
+
+        // Cleanup legacy Penyuluh records if any
+        User::where('email', 'penyuluh@dkp3.bontang.go.id')->delete();
+        Role::where('name', 'Penyuluh')->delete();
+        Permission::whereIn('name', [
+            'View Any Penyuluh', 'View Penyuluh', 'Create Penyuluh', 'Update Penyuluh', 'Delete Penyuluh',
+            'Verifikasi Lapangan Pokdakan',
+        ])->delete();
     }
 }

@@ -246,7 +246,7 @@ class RegisterPokdakan extends Component
                 'berkas_keterangan_usaha' => $pathKetUsaha,
                 'berkas_profil_dokumentasi' => $pathProfil,
                 'tanggal_pengajuan' => now(),
-                'status_pengajuan' => 'Verifikasi Lapangan',
+                'status_pengajuan' => 'Verifikasi Staf',
             ]);
         });
 

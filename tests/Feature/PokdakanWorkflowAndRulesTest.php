@@ -66,7 +66,7 @@ test('aturan 3: kelompok tidak aktif tetap tersimpan dengan keterangan, dan kelo
     expect(Kelompok::find($id))->toBeNull();
 });
 
-test('alur verifikasi berjenjang berjalan dari penyuluh hingga ttd kadis dan pengesahan', function () {
+test('alur verifikasi berjenjang berjalan dari verifikasi staf kantor hingga ttd kadis dan pengesahan', function () {
     $admin = User::where('email', 'admin@starter.com')->first();
     $this->actingAs($admin);
 
@@ -88,27 +88,17 @@ test('alur verifikasi berjenjang berjalan dari penyuluh hingga ttd kadis dan pen
         'jabatan' => 'Ketua',
     ]);
 
-    // 1. Berkas masuk -> Verifikasi Lapangan (Penyuluh)
+    // 1. Berkas masuk -> Verifikasi Staf Kantor
     $riwayat = RiwayatRegistrasi::create([
         'kelompok_id' => $kelompok->id,
         'jenis_permohonan' => 'Registrasi Baru',
         'tanggal_pengajuan' => now(),
-        'status_pengajuan' => 'Verifikasi Lapangan',
-    ]);
-
-    expect($riwayat->status_pengajuan)->toBe('Verifikasi Lapangan');
-
-    // 2. Penyuluh cek lapangan -> Lolos ke Verifikasi Staf Kantor
-    $riwayat->update([
         'status_pengajuan' => 'Verifikasi Staf',
-        'catatan_penyuluh' => 'Cek lokasi kolam dan anggota valid.',
-        'tanggal_verifikasi_penyuluh' => now(),
     ]);
 
-    expect($riwayat->fresh()->status_pengajuan)->toBe('Verifikasi Staf')
-        ->and($riwayat->fresh()->catatan_penyuluh)->not->toBeNull();
+    expect($riwayat->status_pengajuan)->toBe('Verifikasi Staf');
 
-    // 3. Staf Kantor periksa berkas -> Lolos ke Persetujuan Kabid
+    // 2. Staf Kantor periksa berkas -> Lolos ke Persetujuan Kabid
     $riwayat->update([
         'status_pengajuan' => 'Persetujuan Kabid',
         'catatan_staf' => 'Administrasi berita acara dan KTP sesuai.',
@@ -118,7 +108,7 @@ test('alur verifikasi berjenjang berjalan dari penyuluh hingga ttd kadis dan pen
     expect($riwayat->fresh()->status_pengajuan)->toBe('Persetujuan Kabid')
         ->and($riwayat->fresh()->catatan_staf)->not->toBeNull();
 
-    // 4. Kabid telaah & setujui -> Lolos ke TTD Kadis
+    // 3. Kabid telaah & setujui -> Lolos ke TTD Kadis
     $riwayat->update([
         'status_pengajuan' => 'Menunggu TTD Kadis',
         'catatan_kabid' => 'Disetujui untuk penerbitan SK.',
@@ -128,7 +118,7 @@ test('alur verifikasi berjenjang berjalan dari penyuluh hingga ttd kadis dan pen
     expect($riwayat->fresh()->status_pengajuan)->toBe('Menunggu TTD Kadis')
         ->and($riwayat->fresh()->catatan_kabid)->not->toBeNull();
 
-    // 5. Kadis menandatangani SK -> Selesai
+    // 4. Kadis menandatangani SK -> Selesai
     $riwayat->update([
         'status_pengajuan' => 'Selesai',
         'nomor_sk' => '523/001/DKP3/2026',
@@ -149,22 +139,15 @@ test('alur verifikasi berjenjang berjalan dari penyuluh hingga ttd kadis dan pen
 test('aturan 4: role dan permission spatie berfungsi dengan baik untuk masing-masing peran', function () {
     $admin = User::where('email', 'admin@starter.com')->first();
     $staf = User::where('email', 'staf@dkp3.bontang.go.id')->first();
-    $penyuluh = User::where('email', 'penyuluh@dkp3.bontang.go.id')->first();
     $kabid = User::where('email', 'kabid@dkp3.bontang.go.id')->first();
     $kadis = User::where('email', 'kadis@dkp3.bontang.go.id')->first();
 
     // Admin memiliki seluruh permission
-    expect($admin->can('Verifikasi Lapangan Pokdakan'))->toBeTrue()
-        ->and($admin->can('Verifikasi Berkas Pokdakan'))->toBeTrue()
+    expect($admin->can('Verifikasi Berkas Pokdakan'))->toBeTrue()
         ->and($admin->can('Persetujuan Kabid Pokdakan'))->toBeTrue()
         ->and($admin->can('TTD Kadis Pokdakan'))->toBeTrue()
         ->and($admin->can('Rekap Laporan Pokdakan'))->toBeTrue()
         ->and($admin->can('Kelola Status Kelompok'))->toBeTrue();
-
-    // Penyuluh hanya verifikasi lapangan
-    expect($penyuluh->can('Verifikasi Lapangan Pokdakan'))->toBeTrue()
-        ->and($penyuluh->can('Persetujuan Kabid Pokdakan'))->toBeFalse()
-        ->and($penyuluh->can('TTD Kadis Pokdakan'))->toBeFalse();
 
     // Staf Pembudidaya
     expect($staf->can('Verifikasi Berkas Pokdakan'))->toBeTrue()

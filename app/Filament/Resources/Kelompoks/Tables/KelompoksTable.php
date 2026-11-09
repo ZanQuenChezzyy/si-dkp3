@@ -70,11 +70,6 @@ class KelompoksTable
                     ->label('Kecamatan')
                     ->searchable(),
 
-                TextColumn::make('penyuluh.nama_penyuluh')
-                    ->label('Penyuluh')
-                    ->placeholder('-')
-                    ->searchable(),
-
                 TextColumn::make('tanggal_pengesahan')
                     ->label('Tgl Pengesahan')
                     ->date('d M Y')
@@ -153,12 +148,11 @@ class KelompoksTable
                                 'RT',
                                 'Kelurahan',
                                 'Kecamatan',
-                                'Penyuluh Pendamping',
                                 'Tanggal Berdiri',
                                 'Tanggal Pengesahan SK',
                             ], ';');
 
-                            $kelompoks = Kelompok::with(['penyuluh', 'anggota_kelompoks.pelaku_usaha'])->get();
+                            $kelompoks = Kelompok::with(['anggota_kelompoks.pelaku_usaha'])->get();
 
                             foreach ($kelompoks as $index => $kelompok) {
                                 // Cari Ketua
@@ -187,7 +181,6 @@ class KelompoksTable
                                     $kelompok->rt ?? '-',
                                     $kelompok->kelurahan ?? '-',
                                     $kelompok->kecamatan ?? '-',
-                                    $kelompok->penyuluh?->nama_penyuluh ?? '-',
                                     $kelompok->tanggal_didirikan ? $kelompok->tanggal_didirikan->format('d/m/Y') : '-',
                                     $kelompok->tanggal_pengesahan ? $kelompok->tanggal_pengesahan->format('d/m/Y') : '-',
                                 ], ';');
@@ -240,14 +233,14 @@ class KelompoksTable
                                 'kelompok_id' => $record->id,
                                 'jenis_permohonan' => 'Perubahan Data',
                                 'tanggal_pengajuan' => now(),
-                                'status_pengajuan' => 'Verifikasi Lapangan',
+                                'status_pengajuan' => 'Verifikasi Staf',
                                 'berkas_berita_acara' => $data['berkas_perubahan'] ?? null,
-                                'catatan_penyuluh' => 'Pengajuan Perubahan: '.$data['alasan_perubahan'],
+                                'catatan_staf' => 'Pengajuan Perubahan: '.$data['alasan_perubahan'],
                             ]);
 
                             Notification::make()
                                 ->title('Permohonan Perubahan Berhasil Diajukan')
-                                ->body('Pengajuan perubahan data telah didaftarkan dan masuk ke tahap 1 (Verifikasi Lapangan oleh Penyuluh).')
+                                ->body('Pengajuan perubahan data telah didaftarkan dan masuk ke tahap 1 (Verifikasi Berkas oleh Staf Kantor).')
                                 ->success()
                                 ->send();
                         })

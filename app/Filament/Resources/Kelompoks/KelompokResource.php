@@ -19,7 +19,13 @@ class KelompokResource extends Resource
 {
     protected static ?string $model = Kelompok::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $navigationLabel = 'Data Pokdakan';
+
+    protected static ?string $modelLabel = 'Pokdakan';
+
+    protected static ?string $pluralModelLabel = 'Data Pokdakan';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     public static function form(Schema $schema): Schema
     {

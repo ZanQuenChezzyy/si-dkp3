@@ -5,7 +5,6 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -55,11 +54,6 @@ class Kelompok extends Model
         $targetDate = Carbon::parse($tanggalAcuan)->addYear();
 
         return max(0, (int) ceil(now()->diffInDays($targetDate, false)));
-    }
-
-    public function penyuluh(): BelongsTo
-    {
-        return $this->belongsTo(Penyuluh::class);
     }
 
     public function anggota(): BelongsToMany

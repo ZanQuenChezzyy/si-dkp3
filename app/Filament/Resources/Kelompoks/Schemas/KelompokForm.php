@@ -43,8 +43,6 @@ class KelompokForm
                     ->columnSpanFull(),
                 Textarea::make('keterangan')
                     ->columnSpanFull(),
-                Select::make('penyuluh_id')
-                    ->relationship('penyuluh', 'nama_penyuluh'),
                 Repeater::make('anggota_kelompoks')
                     ->relationship('anggota_kelompoks')
                     ->schema([
