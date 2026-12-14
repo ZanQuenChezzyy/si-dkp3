@@ -22,7 +22,7 @@ class PelakuUsahaForm
                     ->required(),
                 Select::make('profesi_id')
                     ->label('Jabatan')
-                    ->relationship('profesi', 'nama_profesi')
+                    ->relationship('jabatanProfesi', 'nama_profesi')
                     ->searchable()
                     ->preload(),
                 TextInput::make('alamat_jalan'),

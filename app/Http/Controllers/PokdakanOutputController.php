@@ -16,7 +16,7 @@ class PokdakanOutputController extends Controller
     public function formulir(Kelompok $kelompok): View
     {
         $kelompok->load([
-            'anggota_kelompoks.pelaku_usaha.profesi',
+            'anggota_kelompoks.pelaku_usaha.jabatanProfesi',
             'kolam_budidayas',
             'latestRiwayatRegistrasi',
         ]);

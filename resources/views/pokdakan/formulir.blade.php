@@ -304,7 +304,7 @@
                 @forelse($kelompok->anggota_kelompoks as $index => $anggota)
                     @php
                         $pelaku = $anggota->pelaku_usaha;
-                        $jabatan = $pelaku?->profesi?->nama_profesi ?: ($anggota->jabatan ?: '-');
+                        $jabatan = $pelaku?->jabatanProfesi?->nama_profesi ?: ($anggota->jabatan ?: ($pelaku?->getRawOriginal('profesi') ?: '-'));
                     @endphp
                     <tr>
                         <td class="text-center">{{ $index + 1 }}</td>

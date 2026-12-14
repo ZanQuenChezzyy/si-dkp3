@@ -7,34 +7,53 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class PelakuUsahasTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['jabatanProfesi', 'anggota_kelompoks']))
             ->columns([
                 TextColumn::make('nik')
+                    ->label('NIK')
                     ->searchable(),
                 TextColumn::make('no_kk')
+                    ->label('No. KK')
                     ->searchable(),
                 TextColumn::make('no_kartu_kusuka')
+                    ->label('No. Kartu KUSUKA')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('no_bpjs_ketenagakerjaan')
+                    ->label('No. BPJS Ketenagakerjaan')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('nama')
+                    ->label('Nama Lengkap')
                     ->searchable(),
-                TextColumn::make('profesi.nama_profesi')
+                TextColumn::make('nama_jabatan')
                     ->label('Jabatan')
-                    ->searchable()
-                    ->sortable(),
+                    ->badge()
+                    ->color('info')
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where('profesi', 'like', "%{$search}%")
+                            ->orWhereHas('jabatanProfesi', fn (Builder $q): Builder => $q->where('nama_profesi', 'like', "%{$search}%"))
+                            ->orWhereHas('anggota_kelompoks', fn (Builder $q): Builder => $q->where('jabatan', 'like', "%{$search}%"));
+                    })
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('profesi', $direction)),
                 TextColumn::make('alamat_jalan')
+                    ->label('Alamat')
                     ->searchable(),
                 TextColumn::make('rt')
+                    ->label('RT')
                     ->searchable(),
                 TextColumn::make('kelurahan')
+                    ->label('Kelurahan')
                     ->searchable(),
                 TextColumn::make('no_hp')
+                    ->label('No. HP')
                     ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime()

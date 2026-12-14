@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\RiwayatRegistrasis\Tables;
 
-use App\Exports\PokdakanExcelExporter;
 use App\Models\AnggotaKelompok;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -301,7 +300,7 @@ class RiwayatRegistrasisTable
                         ->icon('heroicon-o-table-cells')
                         ->color('success')
                         ->visible(fn ($record) => $record->kelompok !== null)
-                        ->action(fn ($record, PokdakanExcelExporter $exporter) => $exporter->download($record->kelompok)),
+                        ->url(fn ($record): string => route('pokdakan.export-single-excel', $record->kelompok_id), shouldOpenInNewTab: true),
 
                     Action::make('unduh_sk_final')
                         ->label('Unduh SK Resmi TTD Kadis')

@@ -77,7 +77,7 @@ class AdminPanelProvider extends PanelProvider
                 AuthDesignerPlugin::make()
                     ->defaults(
                         fn ($config) => $config
-                            ->media(asset('images/auth/background-auth.png'))
+                            ->media(asset('images/auth/bontang-auth.jpg'))
                             ->mediaPosition(MediaPosition::Left)
                             ->blur(0)
                             ->mediasize('70%')

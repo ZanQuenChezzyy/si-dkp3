@@ -4,6 +4,7 @@ namespace App\Exports;
 
 use App\Models\Kelompok;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Color;
@@ -20,7 +21,7 @@ class PokdakanExcelExporter
     {
         $query = Kelompok::query()
             ->with([
-                'anggota_kelompoks.pelaku_usaha.profesi',
+                'anggota_kelompoks.pelaku_usaha.jabatanProfesi',
                 'kolam_budidayas',
                 'latestRiwayatRegistrasi',
             ]);
@@ -34,9 +35,9 @@ class PokdakanExcelExporter
         /** @var Collection<int, Kelompok> $kelompoks */
         $kelompoks = $query->get();
 
-        $tempPath = tempnam(sys_get_temp_dir(), 'pokdakan_export_');
-        $xlsxPath = $tempPath.'.xlsx';
-        @unlink($tempPath);
+        $exportDir = storage_path('app/exports');
+        File::ensureDirectoryExists($exportDir);
+        $xlsxPath = $exportDir.DIRECTORY_SEPARATOR.'pokdakan_export_'.Str::uuid().'.xlsx';
 
         $writer = new Writer;
         $writer->openToFile($xlsxPath);
@@ -160,8 +161,8 @@ class PokdakanExcelExporter
         foreach ($kelompoks as $item) {
             foreach ($item->anggota_kelompoks as $anggota) {
                 $pelaku = $anggota->pelaku_usaha;
-                $jabatanLabel = $pelaku?->profesi?->nama_profesi
-                    ?: ($anggota->jabatan ?: ($pelaku?->profesi ?: '-'));
+                $jabatanLabel = $pelaku?->jabatanProfesi?->nama_profesi
+                    ?: ($anggota->jabatan ?: ($pelaku?->getRawOriginal('profesi') ?: '-'));
 
                 $writer->addRow(Row::fromValues([
                     $rowNumber++,

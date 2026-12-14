@@ -1,5 +1,7 @@
 <?php
 
+use App\Filament\Resources\Kelompoks\Pages\ListKelompoks;
+use App\Filament\Resources\PelakuUsahas\Pages\ListPelakuUsahas;
 use App\Livewire\CekStatusRegistrasi;
 use App\Models\AnggotaKelompok;
 use App\Models\Kelompok;
@@ -251,4 +253,50 @@ test('output excel xlsx menghasilkan 3 sheet valid berisi data pokdakan, penguru
         ->and($sheet3Content)->toContain('Ikan Patin')
         ->and($sheet3Content)->toContain('95.25')
         ->and($sheet3Content)->toContain('220.5');
+});
+
+test('jabatan di daftar pelaku usaha tampil dari relasi jabatanProfesi maupun fallback kolom lama', function () {
+    $admin = User::where('email', 'admin@starter.com')->first();
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $pelakuDenganRelasi = PelakuUsaha::create([
+        'nik' => '6474011000000001',
+        'nama' => 'Budi Ketua Relasi',
+        'profesi_id' => $ketuaProfesi->id,
+        'profesi' => 'Pembudidaya',
+    ]);
+
+    $pelakuLamaTanpaRelasi = PelakuUsaha::create([
+        'nik' => '6474011000000002',
+        'nama' => 'Siti Anggota Lama',
+        'profesi_id' => null,
+        'profesi' => 'Sekretaris',
+    ]);
+
+    expect($pelakuDenganRelasi->fresh()->nama_jabatan)->toBe($ketuaProfesi->nama_profesi)
+        ->and($pelakuLamaTanpaRelasi->fresh()->nama_jabatan)->toBe('Sekretaris');
+
+    $this->actingAs($admin);
+
+    Livewire::test(ListPelakuUsahas::class)
+        ->assertCanSeeTableRecords([$pelakuDenganRelasi, $pelakuLamaTanpaRelasi])
+        ->assertSee($ketuaProfesi->nama_profesi)
+        ->assertSee('Sekretaris');
+});
+
+test('tombol export rekap excel di tabel kelompok mengarah langsung ke rute unduh xlsx', function () {
+    $admin = User::where('email', 'admin@starter.com')->first();
+    $this->actingAs($admin);
+
+    Livewire::test(ListKelompoks::class)
+        ->assertSee('Export Rekap Excel (.xlsx)')
+        ->assertSee(route('pokdakan.export-excel'));
+});
+
+test('halaman login menampilkan gambar latar kota bontang', function () {
+    expect(file_exists(public_path('images/auth/bontang-auth.jpg')))->toBeTrue();
+
+    $this->get('/admin/login')
+        ->assertStatus(200)
+        ->assertSee('images/auth/bontang-auth.jpg');
 });

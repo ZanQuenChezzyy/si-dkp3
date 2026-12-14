@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Kelompoks\Tables;
 
-use App\Exports\PokdakanExcelExporter;
 use App\Models\RiwayatRegistrasi;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -132,9 +131,7 @@ class KelompoksTable
                     ->visible(fn () => auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya', 'Kabid', 'Kadis'])
                         || auth()->user()?->hasPermissionTo('Rekap Laporan Pokdakan')
                     )
-                    ->action(function (PokdakanExcelExporter $exporter) {
-                        return $exporter->download();
-                    }),
+                    ->url(fn (): string => route('pokdakan.export-excel'), shouldOpenInNewTab: true),
             ])
             ->recordActions([
                 ActionGroup::make([
@@ -288,7 +285,7 @@ class KelompoksTable
                         ->label('Unduh Excel (.xlsx)')
                         ->icon('heroicon-o-table-cells')
                         ->color('success')
-                        ->action(fn ($record, PokdakanExcelExporter $exporter) => $exporter->download($record)),
+                        ->url(fn ($record): string => route('pokdakan.export-single-excel', $record), shouldOpenInNewTab: true),
 
                     ViewAction::make(),
                     EditAction::make(),
