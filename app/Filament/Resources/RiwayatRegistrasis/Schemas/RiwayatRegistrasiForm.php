@@ -47,6 +47,8 @@ class RiwayatRegistrasiForm
                                 ->default('Verifikasi Staf'),
                             TextInput::make('nomor_sk')
                                 ->label('Nomor SK Registrasi (Bila ada)'),
+                            TextInput::make('nomor_kartu_kusuka')
+                                ->label('Nomor Kartu KUSUKA (Hasil Akhir)'),
                         ]),
                     ]),
 
@@ -67,6 +69,14 @@ class RiwayatRegistrasiForm
                                 ->label('Berkas SK Resmi (TTD Kadis)')
                                 ->directory('sk_final')
                                 ->disk('public')
+                                ->downloadable()
+                                ->openable()
+                                ->columnSpanFull(),
+                            FileUpload::make('berkas_kartu_kusuka')
+                                ->label('Berkas Kartu KUSUKA (Hasil Akhir)')
+                                ->directory('kartu_kusuka')
+                                ->disk('public')
+                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                                 ->downloadable()
                                 ->openable()
                                 ->columnSpanFull(),

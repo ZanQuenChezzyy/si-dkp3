@@ -18,11 +18,11 @@ class ProfesiResource extends Resource
 {
     protected static ?string $model = Profesi::class;
 
-    protected static ?string $navigationLabel = 'Master Profesi';
+    protected static ?string $navigationLabel = 'Master Jabatan';
 
-    protected static ?string $modelLabel = 'Profesi';
+    protected static ?string $modelLabel = 'Jabatan';
 
-    protected static ?string $pluralModelLabel = 'Master Profesi';
+    protected static ?string $pluralModelLabel = 'Master Jabatan';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 

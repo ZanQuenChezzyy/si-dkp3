@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Kelompok extends Model
 {
@@ -71,5 +72,15 @@ class Kelompok extends Model
     public function riwayat_registrasis(): HasMany
     {
         return $this->hasMany(RiwayatRegistrasi::class);
+    }
+
+    public function latestRiwayatRegistrasi(): HasOne
+    {
+        return $this->hasOne(RiwayatRegistrasi::class)->latestOfMany();
+    }
+
+    public function kolam_budidayas(): HasMany
+    {
+        return $this->hasMany(KolamBudidaya::class);
     }
 }

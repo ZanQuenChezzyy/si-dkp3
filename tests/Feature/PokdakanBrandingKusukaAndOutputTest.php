@@ -1,0 +1,254 @@
+<?php
+
+use App\Livewire\CekStatusRegistrasi;
+use App\Models\AnggotaKelompok;
+use App\Models\Kelompok;
+use App\Models\KolamBudidaya;
+use App\Models\PelakuUsaha;
+use App\Models\Profesi;
+use App\Models\RiwayatRegistrasi;
+use App\Models\User;
+use Database\Seeders\ProfesiSeeder;
+use Database\Seeders\UserRolePermissionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed(ProfesiSeeder::class);
+    $this->seed(UserRolePermissionSeeder::class);
+});
+
+test('beranda menampilkan nama dinas lengkap, sistem pendaftaran pokdakan, dan bebas dari teks lama atau penyuluh', function () {
+    $response = $this->get('/');
+
+    $response->assertStatus(200)
+        ->assertSee('Dinas Ketahanan Pangan, Perikanan, dan Pertanian')
+        ->assertSee('Kota Bontang')
+        ->assertSee('Sistem Pendaftaran Pokdakan')
+        ->assertSee('Sistem Pendaftaran Kelompok Pembudidaya Ikan (Pokdakan) Kota Bontang')
+        ->assertDontSee('SI Pengelolaan Pokdakan')
+        ->assertDontSee('Sistem Informasi Pengelolaan Data Perikanan Kota Bontang')
+        ->assertDontSee('Penyuluh')
+        ->assertDontSee('penyuluh');
+});
+
+test('cek status menampilkan kartu kusuka pada hasil akhir pendaftaran', function () {
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Bahari Sejahtera',
+        'no_registrasi' => '523/020/DKP3-PB/2026',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Bandeng',
+        'status' => 'Aktif',
+        'tanggal_pengesahan' => now(),
+    ]);
+
+    $pelakuKetua = PelakuUsaha::create([
+        'nik' => '6474011122334455',
+        'nama' => 'Pak Rahmat',
+        'profesi_id' => $ketuaProfesi->id,
+        'no_hp' => '081234567890',
+        'no_kartu_kusuka' => 'KUSUKA-6474-2026-0088',
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelakuKetua->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    KolamBudidaya::create([
+        'kelompok_id' => $kelompok->id,
+        'nama_kolam' => 'Kolam Tambak A',
+        'luas_kolam' => 250.00,
+        'komoditas_budidaya' => 'Ikan Bandeng',
+        'rata_rata_produksi_per_bulan' => 450.00,
+    ]);
+
+    RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Selesai',
+        'nomor_sk' => '523/020/DKP3-PB/2026',
+        'berkas_sk_final' => 'sk_final/sk_bahari.pdf',
+        'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0088',
+        'berkas_kartu_kusuka' => 'kartu_kusuka/kusuka_bahari.pdf',
+    ]);
+
+    Livewire::test(CekStatusRegistrasi::class)
+        ->set('nik', '6474011122334455')
+        ->call('cari')
+        ->assertSet('hasil.nomor_kartu_kusuka', 'KUSUKA-6474-2026-0088')
+        ->assertSet('hasil.berkas_kartu_kusuka', 'kartu_kusuka/kusuka_bahari.pdf')
+        ->assertSee('Kartu KUSUKA')
+        ->assertSee('KUSUKA-6474-2026-0088')
+        ->assertSee('Unduh Kartu KUSUKA')
+        ->assertSee('Cetak Formulir Pendaftaran');
+});
+
+test('output formulir cetak menampilkan kop dinas, jabatan pengurus, luasan kolam budidaya, dan kartu kusuka', function () {
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Mutiara Laut',
+        'no_registrasi' => '523/055/DKP3-PB/2026',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Nila',
+        'alamat_sekretariat' => 'Jl. Pantai Indah No. 10',
+        'rt' => '03',
+        'kelurahan' => 'Bontang Kuala',
+        'kecamatan' => 'Bontang Utara',
+        'status' => 'Aktif',
+    ]);
+
+    $pelaku = PelakuUsaha::create([
+        'nik' => '6474015566778899',
+        'nama' => 'Hendra Wijaya',
+        'profesi_id' => $ketuaProfesi->id,
+        'no_hp' => '081355556666',
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelaku->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    KolamBudidaya::create([
+        'kelompok_id' => $kelompok->id,
+        'nama_kolam' => 'Kolam Beton Utara',
+        'luas_kolam' => 175.50,
+        'komoditas_budidaya' => 'Ikan Nila Merah',
+        'rata_rata_produksi_per_bulan' => 310.00,
+    ]);
+
+    RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Selesai',
+        'nomor_sk' => '523/055/DKP3-PB/2026',
+        'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0099',
+        'berkas_kartu_kusuka' => 'kartu_kusuka/mutiara.pdf',
+    ]);
+
+    $response = $this->get(route('pokdakan.formulir', $kelompok));
+
+    $response->assertStatus(200)
+        ->assertSee('DINAS KETAHANAN PANGAN, PERIKANAN, DAN PERTANIAN')
+        ->assertSee('Formulir Pendaftaran Pokdakan')
+        ->assertSee('Pokdakan Mutiara Laut')
+        ->assertSee('Jabatan')
+        ->assertSee('Hendra Wijaya')
+        ->assertSee('Daftar Luasan Kolam Budidaya')
+        ->assertSee('Kolam Beton Utara')
+        ->assertSee('175,50')
+        ->assertSee('Ikan Nila Merah')
+        ->assertSee('310,00')
+        ->assertSee('KUSUKA-6474-2026-0099');
+});
+
+test('output excel xlsx menghasilkan 3 sheet valid berisi data pokdakan, pengurus jabatan, luasan kolam, dan kartu kusuka', function () {
+    $admin = User::where('email', 'admin@starter.com')->first();
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Excel Mandiri',
+        'no_registrasi' => '523/077/DKP3-PB/2026',
+        'bidang_usaha' => 'Pembenihan',
+        'jenis_usaha' => 'Ikan Patin',
+        'status' => 'Aktif',
+    ]);
+
+    $pelaku = PelakuUsaha::create([
+        'nik' => '6474017788990011',
+        'nama' => 'Ahmad Fauzi',
+        'profesi_id' => $ketuaProfesi->id,
+        'no_hp' => '081200001111',
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelaku->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    KolamBudidaya::create([
+        'kelompok_id' => $kelompok->id,
+        'nama_kolam' => 'Kolam Pembenihan 1',
+        'luas_kolam' => 95.25,
+        'komoditas_budidaya' => 'Ikan Patin',
+        'rata_rata_produksi_per_bulan' => 220.50,
+    ]);
+
+    RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Selesai',
+        'nomor_sk' => '523/077/DKP3-PB/2026',
+        'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0077',
+    ]);
+
+    // Pengguna biasa tanpa role tidak boleh mengakses ekspor rekap
+    $regularUser = User::factory()->create();
+    $this->actingAs($regularUser)
+        ->get(route('pokdakan.export-excel'))
+        ->assertForbidden();
+
+    // Admin dapat mengunduh rekap Excel (.xlsx)
+    $response = $this->actingAs($admin)
+        ->get(route('pokdakan.export-excel'));
+
+    $response->assertStatus(200);
+    expect($response->headers->get('content-type'))
+        ->toContain('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+    // Baca file .xlsx hasil ekspor dengan OpenSpout Reader untuk memastikan isi valid
+    $file = $response->baseResponse->getFile();
+    $reader = new Reader;
+    $reader->open($file->getPathname());
+
+    $sheetNames = [];
+    $sheetRows = [];
+
+    foreach ($reader->getSheetIterator() as $sheet) {
+        $name = $sheet->getName();
+        $sheetNames[] = $name;
+        $sheetRows[$name] = [];
+        foreach ($sheet->getRowIterator() as $row) {
+            $sheetRows[$name][] = $row->toArray();
+        }
+    }
+
+    $reader->close();
+
+    expect($sheetNames)->toBe([
+        'Data Pokdakan',
+        'Pengurus & Jabatan',
+        'Luasan Kolam Budidaya',
+    ]);
+
+    // Verifikasi isi Sheet 1 (Data Pokdakan & KUSUKA)
+    $sheet1Content = json_encode($sheetRows['Data Pokdakan']);
+    expect($sheet1Content)->toContain('DINAS KETAHANAN PANGAN, PERIKANAN, DAN PERTANIAN KOTA BONTANG')
+        ->and($sheet1Content)->toContain('Pokdakan Excel Mandiri')
+        ->and($sheet1Content)->toContain('KUSUKA-6474-2026-0077');
+
+    // Verifikasi isi Sheet 2 (Pengurus & Jabatan)
+    $sheet2Header = $sheetRows['Pengurus & Jabatan'][0];
+    expect($sheet2Header)->toContain('Jabatan')
+        ->and(json_encode($sheetRows['Pengurus & Jabatan']))->toContain('Ahmad Fauzi');
+
+    // Verifikasi isi Sheet 3 (Luasan Kolam Budidaya)
+    $sheet3Content = json_encode($sheetRows['Luasan Kolam Budidaya']);
+    expect($sheet3Content)->toContain('Kolam Pembenihan 1')
+        ->and($sheet3Content)->toContain('Ikan Patin')
+        ->and($sheet3Content)->toContain('95.25')
+        ->and($sheet3Content)->toContain('220.5');
+});

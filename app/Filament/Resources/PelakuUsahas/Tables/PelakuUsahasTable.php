@@ -25,7 +25,7 @@ class PelakuUsahasTable
                 TextColumn::make('nama')
                     ->searchable(),
                 TextColumn::make('profesi.nama_profesi')
-                    ->label('Profesi')
+                    ->label('Jabatan')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('alamat_jalan')

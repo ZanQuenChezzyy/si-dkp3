@@ -14,10 +14,13 @@ class ProfesiForm
         return $schema
             ->components([
                 TextInput::make('nama_profesi')
+                    ->label('Nama Jabatan')
                     ->required(),
                 Textarea::make('deskripsi')
+                    ->label('Deskripsi')
                     ->columnSpanFull(),
                 Toggle::make('is_active')
+                    ->label('Aktif')
                     ->required(),
             ]);
     }

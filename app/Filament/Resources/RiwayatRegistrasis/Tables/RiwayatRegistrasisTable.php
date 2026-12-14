@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RiwayatRegistrasis\Tables;
 
+use App\Exports\PokdakanExcelExporter;
 use App\Models\AnggotaKelompok;
 use App\Models\User;
 use Filament\Actions\Action;
@@ -59,6 +60,10 @@ class RiwayatRegistrasisTable
                     ->label('Nomor SK')
                     ->placeholder('-')
                     ->searchable(),
+                TextColumn::make('nomor_kartu_kusuka')
+                    ->label('No. Kartu KUSUKA')
+                    ->placeholder('-')
+                    ->searchable(),
                 TextColumn::make('berkas_berita_acara')
                     ->label('Berita Acara')
                     ->formatStateUsing(fn ($state) => $state ? 'Terlampir' : 'Tidak Ada')
@@ -69,6 +74,11 @@ class RiwayatRegistrasisTable
                     ->formatStateUsing(fn ($state) => $state ? 'Sudah TTD' : 'Belum Ada')
                     ->color(fn ($state) => $state ? 'success' : 'gray')
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-badge' : 'heroicon-o-clock'),
+                TextColumn::make('berkas_kartu_kusuka')
+                    ->label('Kartu KUSUKA')
+                    ->formatStateUsing(fn ($state) => $state ? 'Terlampir' : 'Belum Ada')
+                    ->color(fn ($state) => $state ? 'success' : 'gray')
+                    ->icon(fn ($state) => $state ? 'heroicon-o-identification' : 'heroicon-o-clock'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -161,11 +171,11 @@ class RiwayatRegistrasisTable
                     // TAHAP 3: Penandatanganan Kadis & Rekap
                     // ==========================================
                     Action::make('ttd_kadis')
-                        ->label('3. TTD Kadis & Terbitkan SK')
+                        ->label('3. TTD Kadis, Terbitkan SK & Kartu KUSUKA')
                         ->icon('heroicon-o-pencil-square')
                         ->color('success')
-                        ->modalHeading('Pengesahan & TTD Kepala Dinas')
-                        ->modalDescription('Masukkan Nomor SK dan berkas SK yang telah ditandatangani Kadis untuk pengesahan final.')
+                        ->modalHeading('Pengesahan Akhir: SK & Kartu KUSUKA')
+                        ->modalDescription('Masukkan Nomor SK, berkas SK yang telah ditandatangani Kadis, serta Nomor dan berkas Kartu KUSUKA untuk hasil akhir pendaftaran.')
                         ->form([
                             TextInput::make('nomor_sk')
                                 ->label('Nomor SK Registrasi Pokdakan')
@@ -176,6 +186,14 @@ class RiwayatRegistrasisTable
                                 ->disk('public')
                                 ->directory('sk_final')
                                 ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
+                            TextInput::make('nomor_kartu_kusuka')
+                                ->label('Nomor Kartu KUSUKA')
+                                ->placeholder('Contoh: KUSUKA-6474-2026-0001'),
+                            FileUpload::make('berkas_kartu_kusuka')
+                                ->label('File Kartu KUSUKA (PDF / Gambar)')
+                                ->disk('public')
+                                ->directory('kartu_kusuka')
+                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
                         ])
                         ->action(function ($record, array $data) {
                             $record->update([
@@ -183,6 +201,8 @@ class RiwayatRegistrasisTable
                                 'tanggal_ttd_kadis' => now(),
                                 'nomor_sk' => $data['nomor_sk'],
                                 'berkas_sk_final' => $data['berkas_sk_final'] ?? null,
+                                'nomor_kartu_kusuka' => $data['nomor_kartu_kusuka'] ?? null,
+                                'berkas_kartu_kusuka' => $data['berkas_kartu_kusuka'] ?? null,
                             ]);
 
                             // Update data kelompok
@@ -200,10 +220,11 @@ class RiwayatRegistrasisTable
                                     $q->where('jabatan', 'Ketua')
                                         ->orWhere('jabatan', 'like', '%Ketua%');
                                 })
+                                ->with('pelaku_usaha')
                                 ->first();
 
-                            if ($ketua && $ketua->pelakuUsaha) {
-                                $pelakuUsaha = $ketua->pelakuUsaha;
+                            if ($ketua && $ketua->pelaku_usaha) {
+                                $pelakuUsaha = $ketua->pelaku_usaha;
                                 $email = $pelakuUsaha->nik.'@pokdakan.bontang.go.id';
 
                                 $user = User::firstOrCreate(
@@ -218,12 +239,17 @@ class RiwayatRegistrasisTable
                                     $user->assignRole('Ketua Kelompok');
                                 }
 
-                                $pelakuUsaha->update(['user_id' => $user->id]);
+                                $updatePayload = ['user_id' => $user->id];
+                                if (! empty($data['nomor_kartu_kusuka'])) {
+                                    $updatePayload['no_kartu_kusuka'] = $data['nomor_kartu_kusuka'];
+                                }
+
+                                $pelakuUsaha->update($updatePayload);
                             }
 
                             Notification::make()
-                                ->title('SK Pokdakan Resmi Disahkan')
-                                ->body('SK telah di-TTD Kadis. Status kelompok AKTIF dan data siap direkap oleh Staf Kantor.')
+                                ->title('SK Pokdakan & Kartu KUSUKA Resmi Disahkan')
+                                ->body('Pengesahan selesai. Status kelompok AKTIF dan hasil akhir (SK, Kartu KUSUKA, Form & Excel) siap digunakan.')
                                 ->success()
                                 ->send();
                         })
@@ -262,13 +288,35 @@ class RiwayatRegistrasisTable
                             && (auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya', 'Kabid']) || auth()->user()?->hasPermissionTo('Tolak Registrasi Pokdakan'))
                         ),
 
-                    // Unduh Berkas
+                    // Unduh Berkas & Output Form / Excel
+                    Action::make('cetak_formulir')
+                        ->label('Cetak Output Formulir')
+                        ->icon('heroicon-o-printer')
+                        ->color('info')
+                        ->url(fn ($record) => route('pokdakan.formulir', $record->kelompok_id))
+                        ->openUrlInNewTab(),
+
+                    Action::make('export_excel')
+                        ->label('Unduh Excel (.xlsx)')
+                        ->icon('heroicon-o-table-cells')
+                        ->color('success')
+                        ->visible(fn ($record) => $record->kelompok !== null)
+                        ->action(fn ($record, PokdakanExcelExporter $exporter) => $exporter->download($record->kelompok)),
+
                     Action::make('unduh_sk_final')
                         ->label('Unduh SK Resmi TTD Kadis')
                         ->icon('heroicon-o-arrow-down-tray')
                         ->url(fn ($record) => $record->berkas_sk_final ? asset('storage/'.$record->berkas_sk_final) : null)
                         ->openUrlInNewTab()
                         ->visible(fn ($record) => ! empty($record->berkas_sk_final)),
+
+                    Action::make('unduh_kartu_kusuka')
+                        ->label('Unduh Kartu KUSUKA')
+                        ->icon('heroicon-o-identification')
+                        ->color('success')
+                        ->url(fn ($record) => $record->berkas_kartu_kusuka ? asset('storage/'.$record->berkas_kartu_kusuka) : null)
+                        ->openUrlInNewTab()
+                        ->visible(fn ($record) => ! empty($record->berkas_kartu_kusuka)),
 
                     Action::make('unduh_berita_acara')
                         ->label('Unduh Berita Acara')

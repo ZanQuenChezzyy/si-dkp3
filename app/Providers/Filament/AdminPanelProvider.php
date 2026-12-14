@@ -40,6 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login(Login::class)
             ->profile(EditProfile::class)
+            ->brandName('Dinas Ketahanan Pangan, Perikanan, dan Pertanian Kota Bontang')
             // ->brandLogo('/images/logo/laravelchezzy.png')
             ->brandLogoHeight('2.5rem')
             ->defaultThemeMode(ThemeMode::System)
@@ -72,7 +73,7 @@ class AdminPanelProvider extends PanelProvider
             ->plugins([
                 EasyFooterPlugin::make()
                     ->withBorder()
-                    ->withSentence('LaravelChezzy. All rights reserved.'),
+                    ->withSentence('Dinas Ketahanan Pangan, Perikanan, dan Pertanian Kota Bontang — Sistem Pendaftaran Pokdakan.'),
                 AuthDesignerPlugin::make()
                     ->defaults(
                         fn ($config) => $config

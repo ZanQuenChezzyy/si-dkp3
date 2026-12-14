@@ -16,8 +16,10 @@ class ProfesisTable
         return $table
             ->columns([
                 TextColumn::make('nama_profesi')
+                    ->label('Nama Jabatan')
                     ->searchable(),
                 IconColumn::make('is_active')
+                    ->label('Aktif')
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()

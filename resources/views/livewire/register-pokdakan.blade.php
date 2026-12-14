@@ -1,37 +1,37 @@
 <div class="min-h-screen py-8 sm:py-12 px-3 sm:px-6 lg:px-8 font-sans selection:bg-cyan-500 selection:text-white"
      x-data="{ step: @entangle('currentStep') }">
-     
+
     <div class="max-w-4xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-8 sm:mb-12">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-xs font-semibold text-cyan-400 mb-4 backdrop-blur-sm">
                 <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                <span>Layanan Registrasi Pokdakan DKP3 Bontang</span>
+                <span>Dinas Ketahanan Pangan, Perikanan, dan Pertanian Kota Bontang</span>
             </div>
             <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-slate-400 tracking-tight mb-3">
                 Formulir Pendaftaran Pokdakan
             </h1>
             <p class="text-slate-400 text-xs sm:text-base font-normal max-w-2xl mx-auto leading-relaxed px-2">
-                Daftarkan Kelompok Pembudidaya Ikan Anda. Proses terpadu satu pintu untuk Ketua dan Anggota.
+                Daftarkan Kelompok Pembudidaya Ikan Anda. Lengkapi identitas kelompok, pengurus sesuai jabatan, daftar luasan kolam budidaya, dan dokumen legalitas.
             </p>
         </div>
 
-        <!-- Progress Indicators (Responsive: Pill for Mobile, Stepper for Tablet & Laptop) -->
+        <!-- Progress Indicators (Responsive: Pill for Mobile, 4-Step Stepper for Tablet & Laptop) -->
         <div class="mb-8 sm:mb-12">
             <!-- Mobile Step Indicator (< sm) -->
             <div class="sm:hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-4 backdrop-blur-md">
                 <div class="flex justify-between items-center text-xs mb-2.5">
                     <span class="text-slate-400 font-medium">Progres Pendaftaran</span>
-                    <span class="text-cyan-400 font-bold" x-text="'Langkah ' + step + ' dari 3'"></span>
+                    <span class="text-cyan-400 font-bold" x-text="'Langkah ' + step + ' dari 4'"></span>
                 </div>
                 <!-- Progress bar -->
                 <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
                     <div class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-500"
-                         :style="'width: ' + ((step / 3) * 100) + '%'"></div>
+                         :style="'width: ' + ((step / 4) * 100) + '%'"></div>
                 </div>
                 <div class="mt-2.5 text-xs font-bold text-white flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                    <span x-text="step === 1 ? '1. Informasi Kelompok' : (step === 2 ? '2. Pengurus & Anggota' : '3. Dokumen Legalitas')"></span>
+                    <span x-text="step === 1 ? '1. Informasi Kelompok' : (step === 2 ? '2. Pengurus & Anggota' : (step === 3 ? '3. Luasan Kolam Budidaya' : '4. Dokumen Legalitas'))"></span>
                 </div>
             </div>
 
@@ -47,7 +47,7 @@
                              :class="step >= 1 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
                             <span class="font-extrabold text-sm">1</span>
                         </div>
-                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300" 
+                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
                               :class="step >= 1 ? 'text-cyan-400' : 'text-slate-500'">Informasi Kelompok</span>
                     </div>
                     <!-- Step 2 -->
@@ -56,8 +56,8 @@
                              :class="step >= 2 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
                             <span class="font-extrabold text-sm">2</span>
                         </div>
-                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300" 
-                              :class="step >= 2 ? 'text-cyan-400' : 'text-slate-500'">Pengurus & Anggota</span>
+                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
+                              :class="step >= 2 ? 'text-cyan-400' : 'text-slate-500'">Pengurus &amp; Anggota</span>
                     </div>
                     <!-- Step 3 -->
                     <div class="flex flex-col items-center">
@@ -65,8 +65,17 @@
                              :class="step >= 3 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
                             <span class="font-extrabold text-sm">3</span>
                         </div>
-                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300" 
-                              :class="step >= 3 ? 'text-cyan-400' : 'text-slate-500'">Dokumen Legalitas</span>
+                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
+                              :class="step >= 3 ? 'text-cyan-400' : 'text-slate-500'">Luasan Kolam</span>
+                    </div>
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center">
+                        <div class="h-10 w-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow-md"
+                             :class="step >= 4 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
+                            <span class="font-extrabold text-sm">4</span>
+                        </div>
+                        <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
+                              :class="step >= 4 ? 'text-cyan-400' : 'text-slate-500'">Dokumen Legalitas</span>
                     </div>
                 </div>
             </div>
@@ -76,29 +85,29 @@
         <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 shadow-2xl relative overflow-hidden">
             <!-- Glow background effect -->
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            
+
             <form wire:submit="submit">
-                
+
                 <!-- STEP 1: Data Kelompok -->
-                <div x-show="step === 1" 
-                     x-transition:enter="transition ease-out duration-300" 
-                     x-transition:enter-start="opacity-0 translate-x-4" 
-                     x-transition:enter-end="opacity-100 translate-x-0" 
-                     class="space-y-6" 
+                <div x-show="step === 1"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-x-4"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     class="space-y-6"
                      style="display: none;">
-                    
+
                     <div class="border-b border-slate-800 pb-4 mb-6">
                         <h3 class="text-xl sm:text-2xl font-bold text-white">Identitas Kelompok</h3>
                         <p class="text-xs sm:text-sm text-slate-400 mt-1">Masukkan informasi dasar kelompok pembudidaya ikan yang akan didaftarkan.</p>
                     </div>
-                    
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <div class="sm:col-span-2 space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Nama Kelompok <span class="text-red-400">*</span>
                             </label>
-                            <input type="text" wire:model="nama_kelompok" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="nama_kelompok"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Pokdakan Harapan Maju">
                             @error('nama_kelompok') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
@@ -107,8 +116,8 @@
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Bidang Usaha <span class="text-red-400">*</span>
                             </label>
-                            <input type="text" wire:model="bidang_usaha" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="bidang_usaha"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Pembesaran / Pembenihan">
                             @error('bidang_usaha') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
@@ -117,47 +126,47 @@
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Jenis Usaha / Komoditas <span class="text-red-400">*</span>
                             </label>
-                            <input type="text" wire:model="jenis_usaha" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="jenis_usaha"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Ikan Nila / Ikan Lele / Patin">
                             @error('jenis_usaha') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
 
                         <div class="space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">Tanggal Didirikan</label>
-                            <input type="date" wire:model="tanggal_didirikan" 
+                            <input type="date" wire:model="tanggal_didirikan"
                                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
                             @error('tanggal_didirikan') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                        
+
                         <div class="space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">Kecamatan</label>
-                            <input type="text" wire:model="kecamatan" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="kecamatan"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Bontang Selatan">
                             @error('kecamatan') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
 
                         <div class="sm:col-span-2 space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">Alamat Sekretariat</label>
-                            <textarea wire:model="alamat_sekretariat" rows="2" 
-                                      class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <textarea wire:model="alamat_sekretariat" rows="2"
+                                      class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                       placeholder="Jl. Pelabuhan No. 12..."></textarea>
                             @error('alamat_sekretariat') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                        
+
                         <div class="space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">RT</label>
-                            <input type="text" wire:model="rt_kelompok" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="rt_kelompok"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="01">
                             @error('rt_kelompok') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
-                        
+
                         <div class="space-y-1.5">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">Kelurahan</label>
-                            <input type="text" wire:model="kelurahan_kelompok" 
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all" 
+                            <input type="text" wire:model="kelurahan_kelompok"
+                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Tanjung Laut Indah">
                             @error('kelurahan_kelompok') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
@@ -165,27 +174,27 @@
                 </div>
 
                 <!-- STEP 2: Data Pengurus & Anggota Kelompok (Terpadu) -->
-                <div x-show="step === 2" 
-                     x-transition:enter="transition ease-out duration-300" 
-                     x-transition:enter-start="opacity-0 translate-x-4" 
-                     x-transition:enter-end="opacity-100 translate-x-0" 
-                     class="space-y-6" 
+                <div x-show="step === 2"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-x-4"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     class="space-y-6"
                      style="display: none;">
-                    
+
                     <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
                         <div>
                             <div class="flex items-center gap-2">
-                                <h3 class="text-xl sm:text-2xl font-bold text-white">Daftar Pengurus & Anggota</h3>
+                                <h3 class="text-xl sm:text-2xl font-bold text-white">Daftar Pengurus &amp; Anggota</h3>
                                 <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
                                     {{ count($anggota) }} Personil
                                 </span>
                             </div>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                                Masukkan seluruh personil kelompok. Pembeda peran (*Ketua*, *Sekretaris*, *Bendahara*, *Anggota*) ditentukan dari pilihan <span class="text-cyan-400 font-semibold">Profesi</span>.
+                                Masukkan seluruh personil kelompok. Pembeda peran (<em>Ketua</em>, <em>Sekretaris</em>, <em>Bendahara</em>, <em>Anggota</em>) ditentukan dari pilihan <span class="text-cyan-400 font-semibold">Jabatan</span>.
                             </p>
                         </div>
-                        
-                        <button type="button" wire:click="addAnggota" 
+
+                        <button type="button" wire:click="addAnggota"
                                 class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             Tambah Anggota
@@ -198,14 +207,14 @@
                             <span>{{ $message }}</span>
                         </div>
                     @enderror
-                    
+
                     <div class="space-y-5">
                         @foreach($anggota as $index => $agt)
                         @php
                             $isKetua = in_array($agt['profesi_id'] ?? null, $ketuaProfesiIds);
                         @endphp
-                        <div class="bg-slate-950/60 border rounded-2xl p-4 sm:p-6 relative group transition-all duration-300 {{ $isKetua ? 'border-cyan-500/60 shadow-[0_0_25px_rgba(6,182,212,0.12)] ring-1 ring-cyan-500/30' : 'border-slate-800 hover:border-slate-700' }}">
-                            
+                        <div wire:key="anggota-{{ $index }}" class="bg-slate-950/60 border rounded-2xl p-4 sm:p-6 relative group transition-all duration-300 {{ $isKetua ? 'border-cyan-500/60 shadow-[0_0_25px_rgba(6,182,212,0.12)] ring-1 ring-cyan-500/30' : 'border-slate-800 hover:border-slate-700' }}">
+
                             <!-- Personil Card Top Bar -->
                             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -224,22 +233,22 @@
                                 </div>
 
                                 @if(count($anggota) > 1)
-                                <button type="button" wire:click="removeAnggota({{ $index }})" 
-                                        class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-900 transition-colors" 
+                                <button type="button" wire:click="removeAnggota({{ $index }})"
+                                        class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-900 transition-colors"
                                         title="Hapus Personil">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                                 @endif
                             </div>
 
-                            <!-- Personil Inputs: Responsive 1 col on mobile, 2 on tablet, 4 on desktop -->
+                            <!-- Personil Inputs -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                                 <div class="space-y-1">
                                     <label class="block text-xs font-medium text-slate-300">
                                         NIK (16 Digit) <span class="text-red-400">*</span>
                                     </label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.nik" maxlength="16" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.nik" maxlength="16"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="16 Digit NIK">
                                     @error('anggota.'.$index.'.nik') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
@@ -248,21 +257,21 @@
                                     <label class="block text-xs font-medium text-slate-300">
                                         Nama Lengkap <span class="text-red-400">*</span>
                                     </label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.nama" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.nama"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="Sesuai KTP">
                                     @error('anggota.'.$index.'.nama') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="space-y-1">
                                     <label class="block text-xs font-medium text-slate-300">
-                                        Profesi / Peran <span class="text-red-400">*</span>
+                                        Jabatan <span class="text-red-400">*</span>
                                     </label>
-                                    <select wire:model.live="anggota.{{ $index }}.profesi_id" 
+                                    <select wire:model.live="anggota.{{ $index }}.profesi_id"
                                             class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none focus:ring-1 focus:ring-cyan-500">
-                                        <option value="">-- Pilih Profesi --</option>
-                                        @foreach($daftarProfesi as $profesi)
-                                            <option value="{{ $profesi->id }}">{{ $profesi->nama_profesi }}</option>
+                                        <option value="">-- Pilih Jabatan --</option>
+                                        @foreach($daftarJabatan as $jabatan)
+                                            <option value="{{ $jabatan->id }}">{{ $jabatan->nama_profesi }}</option>
                                         @endforeach
                                     </select>
                                     @error('anggota.'.$index.'.profesi_id') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
@@ -272,19 +281,19 @@
                                     <label class="block text-xs font-medium text-slate-300">
                                         No. WhatsApp / HP <span class="text-red-400">*</span>
                                     </label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.no_hp" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.no_hp"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="08123456789">
                                     @error('anggota.'.$index.'.no_hp') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
                             </div>
 
-                            <!-- Baris Alamat & KK: Responsive Sub-grid -->
+                            <!-- Baris Alamat & KK -->
                             <div class="mt-4 pt-3.5 border-t border-slate-800/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
                                 <div class="sm:col-span-1 lg:col-span-2 space-y-1">
                                     <label class="block text-xs font-medium text-slate-400">No. Kartu Keluarga (KK)</label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.no_kk" maxlength="16" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.no_kk" maxlength="16"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="16 Digit No. KK">
                                 </div>
 
@@ -292,23 +301,23 @@
                                     <label class="block text-xs font-medium text-slate-400">
                                         Alamat Domisili {!! $isKetua ? '<span class="text-red-400">*</span>' : '<span class="text-slate-600">(Opsional)</span>' !!}
                                     </label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.alamat_jalan" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.alamat_jalan"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="Jl. Contoh No. 123">
                                     @error('anggota.'.$index.'.alamat_jalan') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="space-y-1">
                                     <label class="block text-xs font-medium text-slate-400">RT</label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.rt" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.rt"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="01">
                                 </div>
 
                                 <div class="space-y-1">
                                     <label class="block text-xs font-medium text-slate-400">Kelurahan</label>
-                                    <input type="text" wire:model="anggota.{{ $index }}.kelurahan" 
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500" 
+                                    <input type="text" wire:model="anggota.{{ $index }}.kelurahan"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="Kelurahan">
                                 </div>
                             </div>
@@ -318,29 +327,140 @@
                     </div>
                 </div>
 
-                <!-- STEP 3: Dokumen Legalitas -->
-                <div x-show="step === 3" 
-                     x-transition:enter="transition ease-out duration-300" 
-                     x-transition:enter-start="opacity-0 translate-x-4" 
-                     x-transition:enter-end="opacity-100 translate-x-0" 
-                     class="space-y-6" 
+                <!-- STEP 3: Daftar Luasan Kolam Budidaya -->
+                <div x-show="step === 3"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-x-4"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     class="space-y-6"
                      style="display: none;">
-                    
+
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-xl sm:text-2xl font-bold text-white">Daftar Luasan Kolam Budidaya</h3>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                    {{ count($kolam) }} Kolam
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                                Masukkan rincian kolam budidaya yang dikelola kelompok beserta luasan, komoditas, dan rata-rata produksi per bulan.
+                            </p>
+                        </div>
+
+                        <button type="button" wire:click="addKolam"
+                                class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                            Tambah Kolam
+                        </button>
+                    </div>
+
+                    @php
+                        $totalLuas = collect($kolam)->sum(fn ($item) => is_numeric($item['luas_kolam'] ?? null) ? (float) $item['luas_kolam'] : 0);
+                        $totalProduksi = collect($kolam)->sum(fn ($item) => is_numeric($item['rata_rata_produksi_per_bulan'] ?? null) ? (float) $item['rata_rata_produksi_per_bulan'] : 0);
+                    @endphp
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Total Luas Kolam</span>
+                            <span class="text-sm font-bold text-cyan-300">{{ number_format($totalLuas, 2, ',', '.') }} m&sup2;</span>
+                        </div>
+                        <div class="bg-slate-950/70 border border-slate-800 rounded-xl px-4 py-3 flex items-center justify-between">
+                            <span class="text-xs text-slate-400">Total Rata-rata Produksi / Bulan</span>
+                            <span class="text-sm font-bold text-emerald-300">{{ number_format($totalProduksi, 2, ',', '.') }} kg</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        @foreach($kolam as $index => $klm)
+                        <div wire:key="kolam-{{ $index }}" class="bg-slate-950/60 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-6 transition-all">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-bold flex items-center justify-center">
+                                        {{ $index + 1 }}
+                                    </span>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-200">
+                                        {{ !empty($klm['nama_kolam']) ? $klm['nama_kolam'] : 'Kolam Budidaya #' . ($index + 1) }}
+                                    </span>
+                                </div>
+
+                                @if(count($kolam) > 1)
+                                <button type="button" wire:click="removeKolam({{ $index }})"
+                                        class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-900 transition-colors"
+                                        title="Hapus Kolam">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                                @endif
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                                <div class="space-y-1">
+                                    <label class="block text-xs font-medium text-slate-300">
+                                        Nama Kolam <span class="text-red-400">*</span>
+                                    </label>
+                                    <input type="text" wire:model.live="kolam.{{ $index }}.nama_kolam"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           placeholder="Contoh: Kolam Bioflok 1">
+                                    @error('kolam.'.$index.'.nama_kolam') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label class="block text-xs font-medium text-slate-300">
+                                        Luas Kolam (m&sup2;) <span class="text-red-400">*</span>
+                                    </label>
+                                    <input type="number" step="0.01" min="0" wire:model.live="kolam.{{ $index }}.luas_kolam"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           placeholder="Contoh: 120">
+                                    @error('kolam.'.$index.'.luas_kolam') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label class="block text-xs font-medium text-slate-300">
+                                        Komoditas Budidaya <span class="text-red-400">*</span>
+                                    </label>
+                                    <input type="text" wire:model="kolam.{{ $index }}.komoditas_budidaya"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           placeholder="Contoh: Ikan Nila">
+                                    @error('kolam.'.$index.'.komoditas_budidaya') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                </div>
+
+                                <div class="space-y-1">
+                                    <label class="block text-xs font-medium text-slate-300">
+                                        Rata-rata Produksi / Bulan (kg) <span class="text-red-400">*</span>
+                                    </label>
+                                    <input type="number" step="0.01" min="0" wire:model.live="kolam.{{ $index }}.rata_rata_produksi_per_bulan"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           placeholder="Contoh: 250">
+                                    @error('kolam.'.$index.'.rata_rata_produksi_per_bulan') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- STEP 4: Dokumen Legalitas -->
+                <div x-show="step === 4"
+                     x-transition:enter="transition ease-out duration-300"
+                     x-transition:enter-start="opacity-0 translate-x-4"
+                     x-transition:enter-end="opacity-100 translate-x-0"
+                     class="space-y-6"
+                     style="display: none;">
+
                     <div class="border-b border-slate-800 pb-4 mb-6">
                         <h3 class="text-xl sm:text-2xl font-bold text-white">Unggah Dokumen Legalitas</h3>
                         <p class="text-xs sm:text-sm text-slate-400 mt-1">Unggah berkas pendukung dalam format PDF atau Gambar (JPG/PNG, Maks. 2MB).</p>
                     </div>
-                    
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-                        
+
                         <!-- File Upload 1: Berita Acara -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Berita Acara Pembentukan Kelompok
                             </label>
                             <div class="relative group">
-                                <input type="file" wire:model="berkas_berita_acara" 
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                                <input type="file" wire:model="berkas_berita_acara"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                        accept=".pdf,.jpg,.jpeg,.png">
                                 <div class="border-2 border-dashed border-slate-700 bg-slate-950/70 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center group-hover:border-cyan-500 group-hover:bg-slate-950 transition-all text-center">
                                     <svg class="w-8 h-8 text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
@@ -367,8 +487,8 @@
                                 Surat Keputusan (SK) Kelurahan <span class="text-slate-500 text-xs font-normal">(Bila Ada)</span>
                             </label>
                             <div class="relative group">
-                                <input type="file" wire:model="berkas_sk_kelurahan" 
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                                <input type="file" wire:model="berkas_sk_kelurahan"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                        accept=".pdf,.jpg,.jpeg,.png">
                                 <div class="border-2 border-dashed border-slate-700 bg-slate-950/70 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center group-hover:border-cyan-500 group-hover:bg-slate-950 transition-all text-center">
                                     <svg class="w-8 h-8 text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
@@ -395,8 +515,8 @@
                                 Surat Keterangan Usaha
                             </label>
                             <div class="relative group">
-                                <input type="file" wire:model="berkas_keterangan_usaha" 
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                                <input type="file" wire:model="berkas_keterangan_usaha"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                        accept=".pdf,.jpg,.jpeg,.png">
                                 <div class="border-2 border-dashed border-slate-700 bg-slate-950/70 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center group-hover:border-cyan-500 group-hover:bg-slate-950 transition-all text-center">
                                     <svg class="w-8 h-8 text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
@@ -420,11 +540,11 @@
                         <!-- File Upload 4: Profil Dokumentasi -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
-                                Profil & Dokumentasi Sarana
+                                Profil &amp; Dokumentasi Sarana
                             </label>
                             <div class="relative group">
-                                <input type="file" wire:model="berkas_profil_dokumentasi" 
-                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+                                <input type="file" wire:model="berkas_profil_dokumentasi"
+                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                                        accept=".pdf,.jpg,.jpeg,.png">
                                 <div class="border-2 border-dashed border-slate-700 bg-slate-950/70 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center group-hover:border-cyan-500 group-hover:bg-slate-950 transition-all text-center">
                                     <svg class="w-8 h-8 text-slate-500 group-hover:text-cyan-400 mb-2 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
@@ -451,33 +571,48 @@
                 <!-- Responsive Navigation Action Buttons -->
                 <div class="mt-8 sm:mt-10 pt-6 border-t border-slate-800 flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
                     <div class="w-full sm:w-auto">
-                        <button type="button" wire:click="previousStep" x-show="step > 1" 
+                        <button type="button" wire:click="previousStep" x-show="step > 1"
                                 class="w-full sm:w-auto px-6 py-3 rounded-xl font-semibold text-sm text-slate-300 hover:text-white bg-slate-900 sm:bg-transparent hover:bg-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-700">
                             &larr; Kembali
                         </button>
                     </div>
-                    
+
                     <div class="w-full sm:w-auto">
-                        <button type="button" wire:click="nextStep" x-show="step < 3"
+                        <button type="button" wire:click="nextStep" x-show="step < 4"
                                 class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-sm text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.4)] hover:shadow-[0_0_35px_rgba(34,211,238,0.6)] transition-all focus:outline-none focus:ring-2 focus:ring-cyan-500">
                             Lanjutkan Langkah &rarr;
                         </button>
 
-                        <button type="submit" x-show="step === 3"
+                        <button type="submit" x-show="step === 4"
                                 class="w-full sm:w-auto px-8 py-3.5 rounded-xl font-extrabold text-sm text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 shadow-[0_0_25px_rgba(37,99,235,0.4)] transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                             Kirim Pendaftaran Pokdakan
                         </button>
                     </div>
                 </div>
-                
+
                 <!-- Success Flash Banner -->
                 @if (session()->has('success'))
-                    <div class="mt-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm flex items-center gap-3">
-                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>{{ session('success') }}</span>
+                    <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm space-y-3">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span class="font-semibold">{{ session('success') }}</span>
+                        </div>
+                        @if (session()->has('registered_kelompok_id'))
+                            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                                <a href="{{ route('pokdakan.formulir', session('registered_kelompok_id')) }}" target="_blank"
+                                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                    Cetak Output Formulir ({{ session('registered_kelompok_nama') }})
+                                </a>
+                                <a href="/cek-status" wire:navigate
+                                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 font-semibold text-xs transition-all">
+                                    Cek Status &amp; Hasil Akhir &rarr;
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 @endif
-                
+
             </form>
         </div>
 

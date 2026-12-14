@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Kelompoks\Tables;
 
-use App\Models\Kelompok;
+use App\Exports\PokdakanExcelExporter;
 use App\Models\RiwayatRegistrasi;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -17,7 +17,6 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KelompoksTable
 {
@@ -61,6 +60,17 @@ class KelompoksTable
                 TextColumn::make('jenis_usaha')
                     ->label('Jenis Komoditas')
                     ->searchable(),
+
+                TextColumn::make('kolam_budidayas_count')
+                    ->label('Jml Kolam')
+                    ->counts('kolam_budidayas')
+                    ->badge()
+                    ->color('info'),
+
+                TextColumn::make('latestRiwayatRegistrasi.nomor_kartu_kusuka')
+                    ->label('No. Kartu KUSUKA')
+                    ->placeholder('-')
+                    ->toggleable(),
 
                 TextColumn::make('kelurahan')
                     ->label('Kelurahan')
@@ -113,84 +123,17 @@ class KelompoksTable
             ])
             ->headerActions([
                 // =========================================================================
-                // ATURAN 2: Rekapitulasi Laporan (Export Rekap Excel / Spreadsheet)
+                // ATURAN 2: Rekapitulasi Laporan (Export Rekap Excel .xlsx)
                 // =========================================================================
                 Action::make('export_rekap')
-                    ->label('Export Rekap Excel (Spreadsheet)')
+                    ->label('Export Rekap Excel (.xlsx)')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->color('success')
                     ->visible(fn () => auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya', 'Kabid', 'Kadis'])
                         || auth()->user()?->hasPermissionTo('Rekap Laporan Pokdakan')
                     )
-                    ->action(function () {
-                        $filename = 'rekap_pokdakan_dkp3_'.now()->format('Ymd_His').'.csv';
-
-                        return new StreamedResponse(function () {
-                            $handle = fopen('php://output', 'w');
-
-                            // Tambahkan BOM untuk dukungan UTF-8 di Excel
-                            fwrite($handle, "\xEF\xBB\xBF");
-
-                            // Header Kolom Rekap Excel
-                            fputcsv($handle, [
-                                'No.',
-                                'No. Registrasi / SK',
-                                'Nama Pokdakan',
-                                'Status Kelompok',
-                                'Keterangan Status',
-                                'Ketua Kelompok',
-                                'NIK Ketua',
-                                'No. HP Ketua',
-                                'Jumlah Anggota',
-                                'Bidang Usaha',
-                                'Jenis Usaha / Komoditas',
-                                'Alamat Sekretariat',
-                                'RT',
-                                'Kelurahan',
-                                'Kecamatan',
-                                'Tanggal Berdiri',
-                                'Tanggal Pengesahan SK',
-                            ], ';');
-
-                            $kelompoks = Kelompok::with(['anggota_kelompoks.pelaku_usaha'])->get();
-
-                            foreach ($kelompoks as $index => $kelompok) {
-                                // Cari Ketua
-                                $ketuaAnggota = $kelompok->anggota_kelompoks->first(function ($agt) {
-                                    return str_contains(strtolower($agt->jabatan ?? ''), 'ketua');
-                                });
-
-                                $namaKetua = $ketuaAnggota?->pelaku_usaha?->nama ?? '-';
-                                $nikKetua = $ketuaAnggota?->pelaku_usaha?->nik ?? '-';
-                                $hpKetua = $ketuaAnggota?->pelaku_usaha?->no_hp ?? '-';
-                                $jumlahAnggota = $kelompok->anggota_kelompoks->count();
-
-                                fputcsv($handle, [
-                                    $index + 1,
-                                    $kelompok->no_registrasi ?? '-',
-                                    $kelompok->nama_kelompok,
-                                    $kelompok->status ?? 'Aktif',
-                                    $kelompok->keterangan_status ?? '-',
-                                    $namaKetua,
-                                    $nikKetua,
-                                    $hpKetua,
-                                    $jumlahAnggota,
-                                    $kelompok->bidang_usaha ?? '-',
-                                    $kelompok->jenis_usaha ?? '-',
-                                    $kelompok->alamat_sekretariat ?? '-',
-                                    $kelompok->rt ?? '-',
-                                    $kelompok->kelurahan ?? '-',
-                                    $kelompok->kecamatan ?? '-',
-                                    $kelompok->tanggal_didirikan ? $kelompok->tanggal_didirikan->format('d/m/Y') : '-',
-                                    $kelompok->tanggal_pengesahan ? $kelompok->tanggal_pengesahan->format('d/m/Y') : '-',
-                                ], ';');
-                            }
-
-                            fclose($handle);
-                        }, 200, [
-                            'Content-Type' => 'text/csv; charset=UTF-8',
-                            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-                        ]);
+                    ->action(function (PokdakanExcelExporter $exporter) {
+                        return $exporter->download();
                     }),
             ])
             ->recordActions([
@@ -318,8 +261,9 @@ class KelompoksTable
                         ->action(function ($record) {
                             $nama = $record->nama_kelompok;
 
-                            // Hapus relasi anggota dan riwayat jika ada
+                            // Hapus relasi anggota, kolam, dan riwayat jika ada
                             $record->anggota_kelompoks()->delete();
+                            $record->kolam_budidayas()->delete();
                             $record->riwayat_registrasis()->delete();
                             $record->delete();
 
@@ -332,6 +276,19 @@ class KelompoksTable
                         ->visible(fn () => auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya'])
                             || auth()->user()?->hasPermissionTo('Kelola Status Kelompok')
                         ),
+
+                    Action::make('cetak_formulir')
+                        ->label('Cetak Output Formulir')
+                        ->icon('heroicon-o-printer')
+                        ->color('info')
+                        ->url(fn ($record) => route('pokdakan.formulir', $record))
+                        ->openUrlInNewTab(),
+
+                    Action::make('export_excel')
+                        ->label('Unduh Excel (.xlsx)')
+                        ->icon('heroicon-o-table-cells')
+                        ->color('success')
+                        ->action(fn ($record, PokdakanExcelExporter $exporter) => $exporter->download($record)),
 
                     ViewAction::make(),
                     EditAction::make(),

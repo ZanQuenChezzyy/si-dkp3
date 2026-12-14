@@ -21,7 +21,7 @@ class PelakuUsahaForm
                 TextInput::make('nama')
                     ->required(),
                 Select::make('profesi_id')
-                    ->label('Profesi')
+                    ->label('Jabatan')
                     ->relationship('profesi', 'nama_profesi')
                     ->searchable()
                     ->preload(),

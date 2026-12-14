@@ -44,14 +44,42 @@ class KelompokForm
                 Textarea::make('keterangan')
                     ->columnSpanFull(),
                 Repeater::make('anggota_kelompoks')
+                    ->label('Daftar Pengurus & Anggota')
                     ->relationship('anggota_kelompoks')
                     ->schema([
                         Select::make('pelaku_usaha_id')
+                            ->label('Nama Pengurus / Anggota')
                             ->relationship('pelaku_usaha', 'nama')
+                            ->searchable()
+                            ->preload()
                             ->required(),
-                        TextInput::make('jabatan'),
-                        DatePicker::make('tanggal_bergabung'),
+                        TextInput::make('jabatan')
+                            ->label('Jabatan'),
+                        DatePicker::make('tanggal_bergabung')
+                            ->label('Tanggal Bergabung'),
                     ])
+                    ->columns(3)
+                    ->columnSpanFull(),
+                Repeater::make('kolam_budidayas')
+                    ->label('Daftar Luasan Kolam Budidaya')
+                    ->relationship('kolam_budidayas')
+                    ->schema([
+                        TextInput::make('nama_kolam')
+                            ->label('Nama Kolam')
+                            ->required(),
+                        TextInput::make('luas_kolam')
+                            ->label('Luas Kolam (m²)')
+                            ->numeric()
+                            ->required(),
+                        TextInput::make('komoditas_budidaya')
+                            ->label('Komoditas Budidaya')
+                            ->required(),
+                        TextInput::make('rata_rata_produksi_per_bulan')
+                            ->label('Rata-rata Produksi / Bulan (kg)')
+                            ->numeric()
+                            ->required(),
+                    ])
+                    ->columns(4)
                     ->columnSpanFull(),
             ]);
     }
