@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Kelompoks\Schemas;
 
+use App\Models\Kelompok;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -25,7 +26,6 @@ class KelompokForm
                 TextInput::make('kota')
                     ->required()
                     ->default('Bontang'),
-                TextInput::make('titik_koordinat'),
                 DatePicker::make('tanggal_didirikan'),
                 TextInput::make('bidang_usaha'),
                 TextInput::make('jenis_usaha'),
@@ -37,7 +37,8 @@ class KelompokForm
                     ->default('Aktif')
                     ->required(),
                 DatePicker::make('tanggal_pengesahan')
-                    ->label('Tanggal Pengesahan SK'),
+                    ->label('Tanggal Pengesahan SK')
+                    ->visible(fn (?Kelompok $record): bool => $record !== null && $record->isApprovedByKadis()),
                 Textarea::make('keterangan_status')
                     ->label('Keterangan Status (Wajib jika Tidak Aktif)')
                     ->columnSpanFull(),

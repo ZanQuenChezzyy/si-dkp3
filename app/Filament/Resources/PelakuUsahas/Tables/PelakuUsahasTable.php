@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\PelakuUsahas\Tables;
 
+use App\Models\Kelompok;
+use App\Models\PelakuUsaha;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -14,7 +16,7 @@ class PelakuUsahasTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['jabatanProfesi', 'anggota_kelompoks']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['jabatanProfesi', 'anggota_kelompoks', 'kelompoks.latestRiwayatRegistrasi']))
             ->columns([
                 TextColumn::make('nik')
                     ->label('NIK')
@@ -24,6 +26,13 @@ class PelakuUsahasTable
                     ->searchable(),
                 TextColumn::make('no_kartu_kusuka')
                     ->label('No. Kartu KUSUKA')
+                    ->state(function (PelakuUsaha $record): ?string {
+                        $approved = $record->kelompoks->contains(
+                            fn (Kelompok $kelompok): bool => $kelompok->isApprovedByKadis()
+                        );
+
+                        return $approved ? $record->no_kartu_kusuka : null;
+                    })
                     ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('no_bpjs_ketenagakerjaan')

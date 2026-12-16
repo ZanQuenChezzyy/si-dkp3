@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Kelompoks\Pages\CreateKelompok;
 use App\Filament\Resources\Kelompoks\Pages\ListKelompoks;
 use App\Filament\Resources\PelakuUsahas\Pages\ListPelakuUsahas;
 use App\Livewire\CekStatusRegistrasi;
@@ -23,21 +24,24 @@ beforeEach(function () {
     $this->seed(UserRolePermissionSeeder::class);
 });
 
-test('beranda menampilkan tema terang, nama dinas lengkap, alur berpanah, dan tanpa bagian persyaratan pendaftaran', function () {
-    $response = $this->get('/');
-
-    $response->assertStatus(200)
+test('beranda dan halaman publik lainnya sinkron dengan tema terang/gelap, beranda berpanah, dan tanpa persyaratan pendaftaran', function () {
+    $this->get('/')
+        ->assertStatus(200)
         ->assertSee('Dinas Ketahanan Pangan, Perikanan, dan Pertanian')
         ->assertSee('Kota Bontang')
         ->assertSee('Sistem Pendaftaran Pokdakan')
         ->assertSee('Sistem Pendaftaran Kelompok Pembudidaya Ikan (Pokdakan) Kota Bontang')
-        ->assertSee('toggleTheme()')
+        ->assertSee('window.togglePokdakanTheme()')
         ->assertSee('Alur Pendaftaran Pokdakan')
         ->assertDontSee('Persyaratan Pendaftaran Pokdakan')
         ->assertDontSee('SI Pengelolaan Pokdakan')
         ->assertDontSee('Sistem Informasi Pengelolaan Data Perikanan Kota Bontang')
         ->assertDontSee('Penyuluh')
         ->assertDontSee('penyuluh');
+
+    $this->get('/cek-status')
+        ->assertStatus(200)
+        ->assertSee('window.togglePokdakanTheme()');
 });
 
 test('cek status menampilkan kartu kusuka pada hasil akhir pendaftaran', function () {
@@ -211,6 +215,7 @@ test('output excel xlsx menghasilkan 3 sheet valid berisi data pokdakan, penguru
         'jenis_permohonan' => 'Registrasi Baru',
         'tanggal_pengajuan' => now(),
         'status_pengajuan' => 'Selesai',
+        'tanggal_ttd_kadis' => now(),
         'nomor_sk' => '523/077/DKP3-PB/2026',
         'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0077',
     ]);
@@ -317,4 +322,76 @@ test('halaman login menampilkan gambar latar kota bontang', function () {
     $this->get('/admin/login')
         ->assertStatus(200)
         ->assertSee('images/auth/bontang-auth.jpg');
+});
+
+test('form kelompok tidak memiliki titik koordinat dan no kartu kusuka serta tgl pengesahan baru muncul setelah verifikasi kadis', function () {
+    $admin = User::where('email', 'admin@starter.com')->first();
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $this->actingAs($admin);
+
+    // 1. Titik koordinat tidak ada di form Kelompok
+    Livewire::test(CreateKelompok::class)
+        ->assertFormFieldDoesNotExist('titik_koordinat');
+
+    // 2. Kelompok belum disetujui Kadis -> KUSUKA & Tgl Pengesahan tidak tampil
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Belum Kadis',
+        'bidang_usaha' => 'Budidaya Air Tawar',
+        'jenis_usaha' => 'Ikan Nila',
+        'status' => 'Aktif',
+        'tanggal_pengesahan' => now(),
+    ]);
+
+    $pelaku = PelakuUsaha::create([
+        'nik' => '6474018888777766',
+        'nama' => 'Ketua Belum Kadis',
+        'profesi_id' => $ketuaProfesi->id,
+        'no_kartu_kusuka' => 'KUSUKA-RAHASIA-01',
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelaku->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    $riwayat = RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Menunggu TTD Kadis',
+        'nomor_kartu_kusuka' => 'KUSUKA-RAHASIA-01',
+    ]);
+
+    Livewire::test(CekStatusRegistrasi::class)
+        ->set('nik', '6474018888777766')
+        ->call('cari')
+        ->assertSet('hasil.is_approved_by_kadis', false)
+        ->assertSet('hasil.nomor_kartu_kusuka', null)
+        ->assertSet('hasil.tanggal_pengesahan', null)
+        ->assertDontSee('KUSUKA-RAHASIA-01');
+
+    Livewire::test(ListKelompoks::class)
+        ->assertCanSeeTableRecords([$kelompok])
+        ->assertDontSee('KUSUKA-RAHASIA-01');
+
+    // 3. Setelah diverifikasi Kepala Dinas -> No. Kartu KUSUKA & Tgl Pengesahan muncul
+    $riwayat->update([
+        'status_pengajuan' => 'Selesai',
+        'tanggal_ttd_kadis' => now(),
+        'nomor_sk' => '523/999/DKP3/2026',
+    ]);
+
+    Livewire::test(CekStatusRegistrasi::class)
+        ->set('nik', '6474018888777766')
+        ->call('cari')
+        ->assertSet('hasil.is_approved_by_kadis', true)
+        ->assertSet('hasil.nomor_kartu_kusuka', 'KUSUKA-RAHASIA-01')
+        ->assertSee('KUSUKA-RAHASIA-01');
+
+    Livewire::test(ListKelompoks::class)
+        ->filterTable('bidang_usaha', 'Budidaya Air Tawar')
+        ->assertCanSeeTableRecords([$kelompok])
+        ->assertSee('KUSUKA-RAHASIA-01');
 });

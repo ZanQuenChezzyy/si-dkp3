@@ -104,8 +104,13 @@ class PokdakanExcelExporter
             });
 
             $latestRiwayat = $item->latestRiwayatRegistrasi;
-            $nomorKusuka = $latestRiwayat?->nomor_kartu_kusuka
-                ?: ($ketuaAnggota?->pelaku_usaha?->no_kartu_kusuka ?: '-');
+            $isApproved = $item->isApprovedByKadis();
+            $nomorKusuka = $isApproved
+                ? ($latestRiwayat?->nomor_kartu_kusuka ?: ($ketuaAnggota?->pelaku_usaha?->no_kartu_kusuka ?: '-'))
+                : '-';
+            $tglPengesahan = $isApproved
+                ? ($item->tanggal_pengesahan ?? $latestRiwayat?->tanggal_ttd_kadis)
+                : null;
 
             $totalLuas = (float) $item->kolam_budidayas->sum('luas_kolam');
             $totalProduksi = (float) $item->kolam_budidayas->sum('rata_rata_produksi_per_bulan');
@@ -132,7 +137,7 @@ class PokdakanExcelExporter
                 $item->kelurahan ?? '-',
                 $item->kecamatan ?? '-',
                 $item->tanggal_didirikan ? $item->tanggal_didirikan->format('d/m/Y') : '-',
-                $item->tanggal_pengesahan ? $item->tanggal_pengesahan->format('d/m/Y') : '-',
+                $tglPengesahan ? $tglPengesahan->format('d/m/Y') : '-',
             ]));
         }
 
@@ -147,6 +152,7 @@ class PokdakanExcelExporter
             'Nama Pokdakan',
             'NIK',
             'No. KK',
+            'No. BPJS Ketenagakerjaan',
             'Nama Lengkap',
             'Jabatan',
             'No. HP',
@@ -159,6 +165,7 @@ class PokdakanExcelExporter
 
         $rowNumber = 1;
         foreach ($kelompoks as $item) {
+            $isApproved = $item->isApprovedByKadis();
             foreach ($item->anggota_kelompoks as $anggota) {
                 $pelaku = $anggota->pelaku_usaha;
                 $jabatanLabel = $pelaku?->jabatanProfesi?->nama_profesi
@@ -169,10 +176,11 @@ class PokdakanExcelExporter
                     $item->nama_kelompok,
                     $pelaku?->nik ?? '-',
                     $pelaku?->no_kk ?? '-',
+                    $pelaku?->no_bpjs_ketenagakerjaan ?? '-',
                     $pelaku?->nama ?? '-',
                     $jabatanLabel,
                     $pelaku?->no_hp ?? '-',
-                    $pelaku?->no_kartu_kusuka ?? '-',
+                    $isApproved ? ($pelaku?->no_kartu_kusuka ?? '-') : '-',
                     $pelaku?->alamat_jalan ?? '-',
                     $pelaku?->rt ?? '-',
                     $pelaku?->kelurahan ?? '-',

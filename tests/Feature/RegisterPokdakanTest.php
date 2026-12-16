@@ -28,6 +28,7 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
         [
             'nik' => '6474010101010001',
             'no_kk' => '6474010101019991',
+            'no_bpjs_ketenagakerjaan' => 'BPJS-6474-0001',
             'nama' => 'Haji Mansur (Ketua)',
             'profesi_id' => $ketuaProfesiId,
             'no_hp' => '081111111111',
@@ -38,6 +39,7 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
         [
             'nik' => '6474010202020002',
             'no_kk' => '6474010202029992',
+            'no_bpjs_ketenagakerjaan' => 'BPJS-6474-0002',
             'nama' => 'Agus Budiman',
             'profesi_id' => $anggotaProfesiId,
             'no_hp' => '082222222222',
@@ -48,6 +50,7 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
         [
             'nik' => '6474010303030003',
             'no_kk' => '6474010303039993',
+            'no_bpjs_ketenagakerjaan' => '',
             'nama' => 'Rina Kartika',
             'profesi_id' => $anggotaProfesiId,
             'no_hp' => '083333333333',
@@ -58,6 +61,7 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
         [
             'nik' => '6474010404040004',
             'no_kk' => '6474010404049994',
+            'no_bpjs_ketenagakerjaan' => '',
             'nama' => 'Dedi Kurniawan',
             'profesi_id' => $anggotaProfesiId,
             'no_hp' => '084444444444',
@@ -68,15 +72,23 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
     ];
 }
 
-test('halaman registrasi pokdakan dapat dibuka dan menampilkan select bidang usaha, jabatan, dan kolam', function () {
+test('halaman registrasi pokdakan dapat dibuka dan menampilkan select air tawar, no bpjs, jabatan, dan sinkron tema', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200)
         ->assertSee('Dinas Ketahanan Pangan, Perikanan, dan Pertanian')
         ->assertSee('Sistem Pendaftaran Pokdakan')
+        ->assertSee('window.togglePokdakanTheme()')
         ->assertSee('-- Pilih Bidang Usaha --')
         ->assertSee('-- Pilih Jenis Usaha / Komoditas --')
         ->assertSee('-- Pilih Komoditas Budidaya --')
+        ->assertSee('No. BPJS Ketenagakerjaan')
+        ->assertSee('Ikan Nila')
+        ->assertSee('Ikan Gurame')
+        ->assertDontSee('Budidaya Air Laut')
+        ->assertDontSee('Ikan Kerapu')
+        ->assertDontSee('Udang Vaname')
+        ->assertDontSee('Rumput Laut')
         ->assertSee('Jabatan')
         ->assertSee('Daftar Luasan Kolam Budidaya');
 });
@@ -210,10 +222,11 @@ test('registrasi pokdakan berhasil menyimpan opsi Lainnya, 4 personil, kolam bud
     // Verifikasi 4 AnggotaKelompok tersimpan
     expect(AnggotaKelompok::where('kelompok_id', $kelompok->id)->count())->toBe(4);
 
-    // Verifikasi Pelaku Usaha Ketua tersimpan
+    // Verifikasi Pelaku Usaha Ketua tersimpan beserta No. BPJS
     $pelakuKetua = PelakuUsaha::where('nik', '6474010101010001')->first();
     expect($pelakuKetua)->not->toBeNull()
-        ->and($pelakuKetua->profesi_id)->toBe($ketuaProfesi->id);
+        ->and($pelakuKetua->profesi_id)->toBe($ketuaProfesi->id)
+        ->and($pelakuKetua->no_bpjs_ketenagakerjaan)->toBe('BPJS-6474-0001');
 
     // Verifikasi Daftar Luasan Kolam Budidaya tersimpan termasuk komoditas Lainnya
     $kolams = KolamBudidaya::where('kelompok_id', $kelompok->id)->orderBy('id')->get();

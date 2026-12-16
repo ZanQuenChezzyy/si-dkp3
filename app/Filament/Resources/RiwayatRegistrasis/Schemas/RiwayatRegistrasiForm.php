@@ -48,7 +48,10 @@ class RiwayatRegistrasiForm
                             TextInput::make('nomor_sk')
                                 ->label('Nomor SK Registrasi (Bila ada)'),
                             TextInput::make('nomor_kartu_kusuka')
-                                ->label('Nomor Kartu KUSUKA (Hasil Akhir)'),
+                                ->label('Nomor Kartu KUSUKA (Hasil Akhir)')
+                                ->visible(fn ($record): bool => ($record !== null && in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null)
+                                    || auth()->user()?->hasAnyRole(['Administrator', 'Kadis'])
+                                ),
                         ]),
                     ]),
 
@@ -79,6 +82,9 @@ class RiwayatRegistrasiForm
                                 ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                                 ->downloadable()
                                 ->openable()
+                                ->visible(fn ($record): bool => ($record !== null && in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null)
+                                    || auth()->user()?->hasAnyRole(['Administrator', 'Kadis'])
+                                )
                                 ->columnSpanFull(),
                         ]),
                     ])

@@ -25,8 +25,6 @@ class RegisterPokdakan extends Component
         'Pembesaran',
         'Pembenihan',
         'Budidaya Air Tawar',
-        'Budidaya Air Payau / Tambak',
-        'Budidaya Air Laut / Keramba Jaring Apung (KJA)',
         'Pengolahan & Pemasaran',
         'Lainnya',
     ];
@@ -36,13 +34,11 @@ class RegisterPokdakan extends Component
         'Ikan Nila',
         'Ikan Lele',
         'Ikan Patin',
-        'Ikan Bandeng',
-        'Ikan Kerapu',
-        'Ikan Kakap',
-        'Udang Vaname',
-        'Udang Windu',
-        'Rumput Laut',
-        'Kepiting Bakau',
+        'Ikan Gurame',
+        'Ikan Mas',
+        'Ikan Gabus',
+        'Ikan Baung',
+        'Ikan Bawal Air Tawar',
         'Lainnya',
     ];
 
@@ -123,6 +119,7 @@ class RegisterPokdakan extends Component
         $this->anggota = array_map(fn (?int $profesiId): array => [
             'nik' => '',
             'no_kk' => '',
+            'no_bpjs_ketenagakerjaan' => '',
             'nama' => '',
             'profesi_id' => $profesiId,
             'no_hp' => '',
@@ -152,6 +149,7 @@ class RegisterPokdakan extends Component
         $this->anggota[] = [
             'nik' => '',
             'no_kk' => '',
+            'no_bpjs_ketenagakerjaan' => '',
             'nama' => '',
             'profesi_id' => $defaultProfesiId,
             'no_hp' => '',
@@ -215,6 +213,7 @@ class RegisterPokdakan extends Component
                 'anggota.*.nama' => 'required|string|max:255',
                 'anggota.*.profesi_id' => 'required|exists:profesis,id',
                 'anggota.*.no_hp' => 'required|string|max:255',
+                'anggota.*.no_bpjs_ketenagakerjaan' => 'nullable|string|max:255',
             ], [
                 'anggota.min' => 'Minimal personil kelompok adalah '.self::MIN_PERSONIL.' orang.',
                 'anggota.*.nik.required' => 'NIK wajib diisi.',
@@ -228,6 +227,17 @@ class RegisterPokdakan extends Component
             $niks = array_filter(array_column($this->anggota, 'nik'));
             if (count($niks) !== count(array_unique($niks))) {
                 $this->addError('anggota', 'Terdapat NIK yang duplikat dalam daftar pengurus/anggota.');
+
+                return;
+            }
+
+            // Validasi duplikasi No. BPJS di form (jika diisi)
+            $bpjsList = array_values(array_filter(array_map(
+                fn (array $item): string => trim((string) ($item['no_bpjs_ketenagakerjaan'] ?? '')),
+                $this->anggota
+            )));
+            if (count($bpjsList) !== count(array_unique($bpjsList))) {
+                $this->addError('anggota', 'Terdapat Nomor BPJS yang duplikat dalam daftar pengurus/anggota.');
 
                 return;
             }
@@ -334,11 +344,13 @@ class RegisterPokdakan extends Component
                 if (! empty($agt['nik']) && ! empty($agt['nama'])) {
                     $profesiModel = $profesis->get($agt['profesi_id']);
                     $namaJabatan = $profesiModel ? $profesiModel->nama_profesi : 'Anggota';
+                    $noBpjs = trim((string) ($agt['no_bpjs_ketenagakerjaan'] ?? ''));
 
                     $pelakuUsaha = PelakuUsaha::updateOrCreate(
                         ['nik' => $agt['nik']],
                         [
                             'no_kk' => $agt['no_kk'] ?? null,
+                            'no_bpjs_ketenagakerjaan' => $noBpjs !== '' ? $noBpjs : null,
                             'nama' => $agt['nama'],
                             'profesi_id' => $agt['profesi_id'],
                             'profesi' => $namaJabatan,

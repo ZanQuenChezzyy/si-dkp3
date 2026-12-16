@@ -61,6 +61,7 @@ class RiwayatRegistrasisTable
                     ->searchable(),
                 TextColumn::make('nomor_kartu_kusuka')
                     ->label('No. Kartu KUSUKA')
+                    ->formatStateUsing(fn ($state, $record): ?string => (in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null) ? $state : null)
                     ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('berkas_berita_acara')
@@ -75,9 +76,9 @@ class RiwayatRegistrasisTable
                     ->icon(fn ($state) => $state ? 'heroicon-o-check-badge' : 'heroicon-o-clock'),
                 TextColumn::make('berkas_kartu_kusuka')
                     ->label('Kartu KUSUKA')
-                    ->formatStateUsing(fn ($state) => $state ? 'Terlampir' : 'Belum Ada')
-                    ->color(fn ($state) => $state ? 'success' : 'gray')
-                    ->icon(fn ($state) => $state ? 'heroicon-o-identification' : 'heroicon-o-clock'),
+                    ->formatStateUsing(fn ($state, $record): string => (in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null && $state) ? 'Terlampir' : 'Belum Ada')
+                    ->color(fn ($state, $record): string => (in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null && $state) ? 'success' : 'gray')
+                    ->icon(fn ($state, $record): string => (in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null && $state) ? 'heroicon-o-identification' : 'heroicon-o-clock'),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -316,7 +317,10 @@ class RiwayatRegistrasisTable
                         ->color('success')
                         ->url(fn ($record) => $record->berkas_kartu_kusuka ? asset('storage/'.$record->berkas_kartu_kusuka) : null)
                         ->openUrlInNewTab()
-                        ->visible(fn ($record) => ! empty($record->berkas_kartu_kusuka)),
+                        ->visible(fn ($record): bool => ! empty($record->berkas_kartu_kusuka)
+                            && in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true)
+                            && $record->tanggal_ttd_kadis !== null
+                        ),
 
                     Action::make('unduh_berita_acara')
                         ->label('Unduh Berita Acara')

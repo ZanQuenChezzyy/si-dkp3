@@ -22,7 +22,7 @@ class KolamBudidayaFactory extends Factory
             'kelompok_id' => Kelompok::query()->inRandomOrder()->value('id'),
             'nama_kolam' => 'Kolam '.fake()->randomElement(['Terpal', 'Beton', 'Tanah', 'Bioflok']).' '.fake()->numberBetween(1, 10),
             'luas_kolam' => fake()->randomFloat(2, 12, 500),
-            'komoditas_budidaya' => fake()->randomElement(['Ikan Nila', 'Ikan Lele', 'Ikan Patin', 'Udang Vaname', 'Ikan Bandeng']),
+            'komoditas_budidaya' => fake()->randomElement(['Ikan Nila', 'Ikan Lele', 'Ikan Patin', 'Ikan Gurame', 'Ikan Mas']),
             'rata_rata_produksi_per_bulan' => fake()->randomFloat(2, 50, 1500),
         ];
     }

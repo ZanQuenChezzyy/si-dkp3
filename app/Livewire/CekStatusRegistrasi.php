@@ -59,18 +59,21 @@ class CekStatusRegistrasi extends Component
             return;
         }
 
+        $isApprovedByKadis = $kelompok->isApprovedByKadis();
+
         $this->hasil = [
             'kelompok_id' => $kelompok->id,
             'nama_kelompok' => $kelompok->nama_kelompok,
             'status' => $riwayat->status_pengajuan,
             'tanggal' => $riwayat->tanggal_pengajuan,
+            'tanggal_pengesahan' => $isApprovedByKadis ? ($kelompok->tanggal_pengesahan ?? $riwayat->tanggal_ttd_kadis) : null,
             'email' => $pelakuUsaha->user ? $pelakuUsaha->user->email : $pelakuUsaha->nik.'@pokdakan.bontang.go.id',
             'nik' => $pelakuUsaha->nik,
-            'nomor_sk' => $riwayat->nomor_sk,
-            'berkas_sk_final' => $riwayat->berkas_sk_final,
-            'nomor_kartu_kusuka' => $riwayat->nomor_kartu_kusuka ?: $pelakuUsaha->no_kartu_kusuka,
-            'berkas_kartu_kusuka' => $riwayat->berkas_kartu_kusuka,
-            'is_approved_by_kadis' => $kelompok->isApprovedByKadis(),
+            'nomor_sk' => $isApprovedByKadis ? $riwayat->nomor_sk : null,
+            'berkas_sk_final' => $isApprovedByKadis ? $riwayat->berkas_sk_final : null,
+            'nomor_kartu_kusuka' => $isApprovedByKadis ? ($riwayat->nomor_kartu_kusuka ?: $pelakuUsaha->no_kartu_kusuka) : null,
+            'berkas_kartu_kusuka' => $isApprovedByKadis ? $riwayat->berkas_kartu_kusuka : null,
+            'is_approved_by_kadis' => $isApprovedByKadis,
             'jumlah_kolam' => $kelompok->kolam_budidayas()->count(),
             'total_luas_kolam' => (float) $kelompok->kolam_budidayas()->sum('luas_kolam'),
             'catatan_penolakan' => $riwayat->catatan_penolakan,

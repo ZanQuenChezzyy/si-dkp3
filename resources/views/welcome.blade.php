@@ -9,12 +9,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         (function () {
-            const savedTheme = localStorage.getItem('pokdakan-theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            try {
+                if (localStorage.getItem('pokdakan-theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -22,16 +23,7 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white transition-colors duration-300"
-      x-data="{
-          mobileNav: false,
-          darkMode: localStorage.getItem('pokdakan-theme') === 'dark',
-          toggleTheme() {
-              this.darkMode = !this.darkMode;
-              localStorage.setItem('pokdakan-theme', this.darkMode ? 'dark' : 'light');
-              document.documentElement.classList.toggle('dark', this.darkMode);
-          }
-      }">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-white transition-colors duration-300">
 
     <!-- Ambient Glowing Gradient Aura -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -70,16 +62,15 @@
 
                     <!-- Theme Toggle Button -->
                     <button type="button"
-                            @click="toggleTheme()"
-                            class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 transition-all"
-                            :title="darkMode ? 'Ganti ke Tema Terang' : 'Ganti ke Tema Gelap'"
+                            data-theme-toggle
+                            onclick="window.togglePokdakanTheme()"
+                            class="p-2.5 rounded-xl cursor-pointer text-slate-600 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 transition-all"
+                            title="Ganti Tema Terang / Gelap"
                             aria-label="Ubah Tema Terang atau Gelap">
-                        <!-- Sun icon (shown in dark mode) -->
-                        <svg x-show="darkMode" style="display: none;" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg data-theme-icon="sun" class="hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                         </svg>
-                        <!-- Moon icon (shown in light mode) -->
-                        <svg x-show="!darkMode" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg data-theme-icon="moon" class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                         </svg>
                     </button>
@@ -92,25 +83,27 @@
                 <!-- Mobile buttons -->
                 <div class="lg:hidden flex items-center gap-2 shrink-0">
                     <button type="button"
-                            @click="toggleTheme()"
-                            class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            data-theme-toggle
+                            onclick="window.togglePokdakanTheme()"
+                            class="p-2.5 rounded-xl cursor-pointer text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            title="Ganti Tema Terang / Gelap"
                             aria-label="Ubah Tema Terang atau Gelap">
-                        <svg x-show="darkMode" style="display: none;" class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg data-theme-icon="sun" class="hidden w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                         </svg>
-                        <svg x-show="!darkMode" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg data-theme-icon="moon" class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                         </svg>
                     </button>
 
                     <button type="button"
-                            @click="mobileNav = !mobileNav"
-                            class="p-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            onclick="window.togglePokdakanMobileNav()"
+                            class="p-2.5 rounded-xl cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                             aria-label="Toggle Navigation">
-                        <svg class="h-6 w-6" x-show="!mobileNav" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg id="mobile-nav-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
-                        <svg class="h-6 w-6" x-show="mobileNav" style="display: none;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg id="mobile-nav-icon-close" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -119,17 +112,10 @@
         </div>
 
         <!-- Mobile Drawer -->
-        <div x-show="mobileNav"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 -translate-y-2"
-             class="lg:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2 shadow-2xl"
-             style="display: none;">
-            <a href="#beranda" @click="mobileNav = false" class="block px-4 py-3 rounded-xl text-base font-semibold text-cyan-700 dark:text-cyan-400 bg-cyan-500/10">Beranda</a>
-            <a href="#alur" @click="mobileNav = false" class="block px-4 py-3 rounded-xl text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Alur Pendaftaran</a>
+        <div id="mobile-nav-drawer"
+             class="hidden lg:hidden border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2 shadow-2xl">
+            <a href="#beranda" onclick="window.togglePokdakanMobileNav(false)" class="block px-4 py-3 rounded-xl text-base font-semibold text-cyan-700 dark:text-cyan-400 bg-cyan-500/10">Beranda</a>
+            <a href="#alur" onclick="window.togglePokdakanMobileNav(false)" class="block px-4 py-3 rounded-xl text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Alur Pendaftaran</a>
             <a href="/register" class="block px-4 py-3 rounded-xl text-base font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-900/30 border border-cyan-500/30">Daftar Pokdakan Sekarang</a>
             <a href="/cek-status" class="block px-4 py-3 rounded-xl text-base font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900">Cek Status Pendaftaran</a>
             <div class="pt-2">
@@ -238,9 +224,7 @@
                     <!-- Arrow 1 -> 2 -->
                     <div class="flex items-center justify-center py-1 lg:py-0 lg:px-1 shrink-0" aria-hidden="true">
                         <div class="w-10 h-10 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shadow-sm">
-                            <!-- Right arrow on desktop -->
                             <svg class="hidden lg:block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-                            <!-- Down arrow on mobile/tablet -->
                             <svg class="lg:hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 13l-5 5m0 0l-5-5m5 5V6"></path></svg>
                         </div>
                     </div>

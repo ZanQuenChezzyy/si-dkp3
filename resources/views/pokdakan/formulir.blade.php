@@ -300,11 +300,12 @@
             <thead>
                 <tr>
                     <th class="text-center" style="width: 5%;">No</th>
-                    <th style="width: 24%;">Nama Lengkap</th>
-                    <th style="width: 19%;">NIK</th>
-                    <th style="width: 16%;">Jabatan</th>
-                    <th style="width: 14%;">No. HP</th>
-                    <th style="width: 22%;">Alamat Domisili</th>
+                    <th style="width: 21%;">Nama Lengkap</th>
+                    <th style="width: 17%;">NIK</th>
+                    <th style="width: 15%;">No. BPJS</th>
+                    <th style="width: 14%;">Jabatan</th>
+                    <th style="width: 12%;">No. HP</th>
+                    <th style="width: 16%;">Alamat Domisili</th>
                 </tr>
             </thead>
             <tbody>
@@ -317,6 +318,7 @@
                         <td class="text-center">{{ $index + 1 }}</td>
                         <td>{{ $pelaku?->nama ?: '-' }}</td>
                         <td>{{ $pelaku?->nik ?: '-' }}</td>
+                        <td>{{ $pelaku?->no_bpjs_ketenagakerjaan ?: '-' }}</td>
                         <td>{{ $jabatan }}</td>
                         <td>{{ $pelaku?->no_hp ?: '-' }}</td>
                         <td>
@@ -327,7 +329,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center">Belum ada data pengurus / anggota.</td>
+                        <td colspan="7" class="text-center">Belum ada data pengurus / anggota.</td>
                     </tr>
                 @endforelse
             </tbody>

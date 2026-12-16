@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\PelakuUsahas\Schemas;
 
+use App\Models\Kelompok;
+use App\Models\PelakuUsaha;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -16,8 +18,13 @@ class PelakuUsahaForm
                 TextInput::make('nik')
                     ->required(),
                 TextInput::make('no_kk'),
-                TextInput::make('no_kartu_kusuka'),
-                TextInput::make('no_bpjs_ketenagakerjaan'),
+                TextInput::make('no_kartu_kusuka')
+                    ->label('No. Kartu KUSUKA')
+                    ->visible(fn (?PelakuUsaha $record): bool => ($record !== null && $record->kelompoks->contains(fn (Kelompok $k): bool => $k->isApprovedByKadis()))
+                        || auth()->user()?->hasAnyRole(['Administrator', 'Kadis'])
+                    ),
+                TextInput::make('no_bpjs_ketenagakerjaan')
+                    ->label('No. BPJS Ketenagakerjaan'),
                 TextInput::make('nama')
                     ->required(),
                 Select::make('profesi_id')

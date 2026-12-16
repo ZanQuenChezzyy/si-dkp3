@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Kelompoks\Tables;
 
+use App\Livewire\RegisterPokdakan;
+use App\Models\Kelompok;
 use App\Models\RiwayatRegistrasi;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -16,12 +18,14 @@ use Filament\Notifications\Notification;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class KelompoksTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('latestRiwayatRegistrasi'))
             ->columns([
                 TextColumn::make('nama_kelompok')
                     ->label('Nama Pokdakan')
@@ -66,8 +70,9 @@ class KelompoksTable
                     ->badge()
                     ->color('info'),
 
-                TextColumn::make('latestRiwayatRegistrasi.nomor_kartu_kusuka')
+                TextColumn::make('nomor_kartu_kusuka_terverifikasi')
                     ->label('No. Kartu KUSUKA')
+                    ->state(fn (Kelompok $record): ?string => $record->isApprovedByKadis() ? $record->latestRiwayatRegistrasi?->nomor_kartu_kusuka : null)
                     ->placeholder('-')
                     ->toggleable(),
 
@@ -81,6 +86,7 @@ class KelompoksTable
 
                 TextColumn::make('tanggal_pengesahan')
                     ->label('Tgl Pengesahan')
+                    ->state(fn (Kelompok $record) => $record->isApprovedByKadis() ? ($record->tanggal_pengesahan ?? $record->latestRiwayatRegistrasi?->tanggal_ttd_kadis) : null)
                     ->date('d M Y')
                     ->placeholder('-')
                     ->sortable(),
@@ -114,11 +120,20 @@ class KelompoksTable
 
                 SelectFilter::make('bidang_usaha')
                     ->label('Bidang Usaha')
-                    ->options([
-                        'Pembesaran' => 'Pembesaran',
-                        'Pembenihan' => 'Pembenihan',
-                        'Pengolahan' => 'Pengolahan',
-                    ]),
+                    ->options(function (): array {
+                        $standar = collect(RegisterPokdakan::BIDANG_USAHA_OPTIONS)
+                            ->reject(fn (string $opt): bool => $opt === 'Lainnya')
+                            ->mapWithKeys(fn (string $opt): array => [$opt => $opt]);
+
+                        $tersimpan = Kelompok::query()
+                            ->whereNotNull('bidang_usaha')
+                            ->where('bidang_usaha', '!=', '')
+                            ->distinct()
+                            ->orderBy('bidang_usaha')
+                            ->pluck('bidang_usaha', 'bidang_usaha');
+
+                        return $standar->merge($tersimpan)->all();
+                    }),
             ])
             ->headerActions([
                 // =========================================================================
