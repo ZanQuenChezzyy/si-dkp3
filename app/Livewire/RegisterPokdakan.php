@@ -18,7 +18,40 @@ class RegisterPokdakan extends Component
 {
     use WithFileUploads;
 
+    public const MIN_PERSONIL = 4;
+
+    /** @var list<string> */
+    public const BIDANG_USAHA_OPTIONS = [
+        'Pembesaran',
+        'Pembenihan',
+        'Budidaya Air Tawar',
+        'Budidaya Air Payau / Tambak',
+        'Budidaya Air Laut / Keramba Jaring Apung (KJA)',
+        'Pengolahan & Pemasaran',
+        'Lainnya',
+    ];
+
+    /** @var list<string> */
+    public const KOMODITAS_OPTIONS = [
+        'Ikan Nila',
+        'Ikan Lele',
+        'Ikan Patin',
+        'Ikan Bandeng',
+        'Ikan Kerapu',
+        'Ikan Kakap',
+        'Udang Vaname',
+        'Udang Windu',
+        'Rumput Laut',
+        'Kepiting Bakau',
+        'Lainnya',
+    ];
+
     public int $currentStep = 1;
+
+    public bool $showSuccessModal = false;
+
+    /** @var array<string, mixed>|null */
+    public ?array $submittedSummary = null;
 
     // Step 1: Data Kelompok
     #[Validate('required|string|max:255')]
@@ -40,12 +73,18 @@ class RegisterPokdakan extends Component
     public $tanggal_didirikan;
 
     #[Validate('required|string|max:255')]
-    public $bidang_usaha;
+    public $bidang_usaha = '';
+
+    #[Validate('nullable|string|max:255')]
+    public $bidang_usaha_lainnya = '';
 
     #[Validate('required|string|max:255')]
-    public $jenis_usaha;
+    public $jenis_usaha = '';
 
-    // Step 2: Data Pengurus & Anggota (Ketua dan Anggota disatukan)
+    #[Validate('nullable|string|max:255')]
+    public $jenis_usaha_lainnya = '';
+
+    // Step 2: Data Pengurus & Anggota (Minimal 4 personil)
     public array $anggota = [];
 
     // Step 3: Daftar Luasan Kolam Budidaya
@@ -66,29 +105,38 @@ class RegisterPokdakan extends Component
 
     public function mount(): void
     {
-        $this->currentStep = 1;
-        // Inisialisasi baris pertama sebagai Ketua Pokdakan
-        $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
-        $defaultKetuaId = $ketuaProfesi ? $ketuaProfesi->id : null;
+        $this->initializeFormState();
+    }
 
-        $this->anggota = [
-            [
-                'nik' => '',
-                'no_kk' => '',
-                'nama' => '',
-                'profesi_id' => $defaultKetuaId,
-                'no_hp' => '',
-                'alamat_jalan' => '',
-                'rt' => '',
-                'kelurahan' => '',
-            ],
-        ];
+    protected function initializeFormState(): void
+    {
+        $this->currentStep = 1;
+
+        $ketuaId = Profesi::where('nama_profesi', 'like', '%Ketua%')->value('id');
+        $sekretarisId = Profesi::where('nama_profesi', 'like', '%Sekretaris%')->value('id');
+        $bendaharaId = Profesi::where('nama_profesi', 'like', '%Bendahara%')->value('id');
+        $anggotaId = Profesi::where('nama_profesi', 'like', '%Anggota%')->value('id')
+            ?? Profesi::where('nama_profesi', 'like', '%Pembudidaya%')->value('id');
+
+        $defaultRoles = [$ketuaId, $sekretarisId ?? $anggotaId, $bendaharaId ?? $anggotaId, $anggotaId];
+
+        $this->anggota = array_map(fn (?int $profesiId): array => [
+            'nik' => '',
+            'no_kk' => '',
+            'nama' => '',
+            'profesi_id' => $profesiId,
+            'no_hp' => '',
+            'alamat_jalan' => '',
+            'rt' => '',
+            'kelurahan' => '',
+        ], $defaultRoles);
 
         $this->kolam = [
             [
                 'nama_kolam' => '',
                 'luas_kolam' => '',
                 'komoditas_budidaya' => '',
+                'komoditas_budidaya_lainnya' => '',
                 'rata_rata_produksi_per_bulan' => '',
             ],
         ];
@@ -115,7 +163,7 @@ class RegisterPokdakan extends Component
 
     public function removeAnggota(int $index): void
     {
-        if (count($this->anggota) > 1) {
+        if (count($this->anggota) > self::MIN_PERSONIL) {
             unset($this->anggota[$index]);
             $this->anggota = array_values($this->anggota);
         }
@@ -127,6 +175,7 @@ class RegisterPokdakan extends Component
             'nama_kolam' => '',
             'luas_kolam' => '',
             'komoditas_budidaya' => '',
+            'komoditas_budidaya_lainnya' => '',
             'rata_rata_produksi_per_bulan' => '',
         ];
     }
@@ -139,22 +188,35 @@ class RegisterPokdakan extends Component
         }
     }
 
+    public function closeSuccessModal(): void
+    {
+        $this->showSuccessModal = false;
+    }
+
     public function nextStep(): void
     {
         if ($this->currentStep === 1) {
             $this->validate([
                 'nama_kelompok' => 'required|string|max:255',
                 'bidang_usaha' => 'required|string|max:255',
+                'bidang_usaha_lainnya' => $this->bidang_usaha === 'Lainnya' ? 'required|string|max:255' : 'nullable|string|max:255',
                 'jenis_usaha' => 'required|string|max:255',
+                'jenis_usaha_lainnya' => $this->jenis_usaha === 'Lainnya' ? 'required|string|max:255' : 'nullable|string|max:255',
+            ], [
+                'bidang_usaha.required' => 'Bidang usaha wajib dipilih.',
+                'bidang_usaha_lainnya.required' => 'Bidang usaha lainnya wajib diisi.',
+                'jenis_usaha.required' => 'Jenis usaha / komoditas wajib dipilih.',
+                'jenis_usaha_lainnya.required' => 'Jenis usaha / komoditas lainnya wajib diisi.',
             ]);
         } elseif ($this->currentStep === 2) {
             $this->validate([
-                'anggota' => 'required|array|min:1',
+                'anggota' => 'required|array|min:'.self::MIN_PERSONIL,
                 'anggota.*.nik' => 'required|string|size:16',
                 'anggota.*.nama' => 'required|string|max:255',
                 'anggota.*.profesi_id' => 'required|exists:profesis,id',
                 'anggota.*.no_hp' => 'required|string|max:255',
             ], [
+                'anggota.min' => 'Minimal personil kelompok adalah '.self::MIN_PERSONIL.' orang.',
                 'anggota.*.nik.required' => 'NIK wajib diisi.',
                 'anggota.*.nik.size' => 'NIK harus 16 digit.',
                 'anggota.*.nama.required' => 'Nama lengkap wajib diisi.',
@@ -193,20 +255,31 @@ class RegisterPokdakan extends Component
                 }
             }
         } elseif ($this->currentStep === 3) {
-            $this->validate([
+            $rules = [
                 'kolam' => 'required|array|min:1',
                 'kolam.*.nama_kolam' => 'required|string|max:255',
                 'kolam.*.luas_kolam' => 'required|numeric|min:0',
                 'kolam.*.komoditas_budidaya' => 'required|string|max:255',
                 'kolam.*.rata_rata_produksi_per_bulan' => 'required|numeric|min:0',
-            ], [
+            ];
+
+            $messages = [
                 'kolam.*.nama_kolam.required' => 'Nama kolam wajib diisi.',
                 'kolam.*.luas_kolam.required' => 'Luas kolam wajib diisi.',
                 'kolam.*.luas_kolam.numeric' => 'Luas kolam harus berupa angka.',
-                'kolam.*.komoditas_budidaya.required' => 'Komoditas budidaya wajib diisi.',
+                'kolam.*.komoditas_budidaya.required' => 'Komoditas budidaya wajib dipilih.',
                 'kolam.*.rata_rata_produksi_per_bulan.required' => 'Rata-rata produksi per bulan wajib diisi.',
                 'kolam.*.rata_rata_produksi_per_bulan.numeric' => 'Rata-rata produksi harus berupa angka.',
-            ]);
+            ];
+
+            foreach ($this->kolam as $index => $klm) {
+                if (($klm['komoditas_budidaya'] ?? '') === 'Lainnya') {
+                    $rules["kolam.{$index}.komoditas_budidaya_lainnya"] = 'required|string|max:255';
+                    $messages["kolam.{$index}.komoditas_budidaya_lainnya.required"] = 'Komoditas budidaya lainnya wajib diisi.';
+                }
+            }
+
+            $this->validate($rules, $messages);
         }
 
         $this->currentStep++;
@@ -228,14 +301,22 @@ class RegisterPokdakan extends Component
             'berkas_profil_dokumentasi' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
         ]);
 
-        $registeredKelompok = null;
+        $finalBidangUsaha = $this->bidang_usaha === 'Lainnya'
+            ? trim((string) $this->bidang_usaha_lainnya)
+            : $this->bidang_usaha;
 
-        DB::transaction(function () use (&$registeredKelompok) {
+        $finalJenisUsaha = $this->jenis_usaha === 'Lainnya'
+            ? trim((string) $this->jenis_usaha_lainnya)
+            : $this->jenis_usaha;
+
+        $summary = null;
+
+        DB::transaction(function () use ($finalBidangUsaha, $finalJenisUsaha, &$summary): void {
             // 1. Simpan Data Kelompok
             $kelompok = Kelompok::create([
                 'nama_kelompok' => $this->nama_kelompok,
-                'bidang_usaha' => $this->bidang_usaha,
-                'jenis_usaha' => $this->jenis_usaha,
+                'bidang_usaha' => $finalBidangUsaha,
+                'jenis_usaha' => $finalJenisUsaha,
                 'alamat_sekretariat' => $this->alamat_sekretariat,
                 'rt' => $this->rt_kelompok,
                 'kelurahan' => $this->kelurahan_kelompok,
@@ -243,9 +324,10 @@ class RegisterPokdakan extends Component
                 'tanggal_didirikan' => $this->tanggal_didirikan,
             ]);
 
-            $registeredKelompok = $kelompok;
-
             $profesis = Profesi::all()->keyBy('id');
+            $nikKetua = '-';
+            $namaKetua = '-';
+            $jumlahAnggotaTersimpan = 0;
 
             // 2. Simpan Semua Personil (Ketua dan Anggota)
             foreach ($this->anggota as $agt) {
@@ -274,25 +356,39 @@ class RegisterPokdakan extends Component
                         default => 'Anggota',
                     };
 
+                    if ($jabatan === 'Ketua' && $nikKetua === '-') {
+                        $nikKetua = $agt['nik'];
+                        $namaKetua = $agt['nama'];
+                    }
+
                     AnggotaKelompok::create([
                         'kelompok_id' => $kelompok->id,
                         'pelaku_usaha_id' => $pelakuUsaha->id,
                         'jabatan' => $jabatan,
                         'tanggal_bergabung' => now(),
                     ]);
+
+                    $jumlahAnggotaTersimpan++;
                 }
             }
 
             // 3. Simpan Daftar Luasan Kolam Budidaya
+            $jumlahKolamTersimpan = 0;
             foreach ($this->kolam as $klm) {
                 if (! empty($klm['nama_kolam'])) {
+                    $komoditas = ($klm['komoditas_budidaya'] ?? '') === 'Lainnya'
+                        ? trim((string) ($klm['komoditas_budidaya_lainnya'] ?? ''))
+                        : ($klm['komoditas_budidaya'] ?? null);
+
                     KolamBudidaya::create([
                         'kelompok_id' => $kelompok->id,
                         'nama_kolam' => $klm['nama_kolam'],
                         'luas_kolam' => $klm['luas_kolam'] !== '' ? $klm['luas_kolam'] : null,
-                        'komoditas_budidaya' => $klm['komoditas_budidaya'] ?? null,
+                        'komoditas_budidaya' => $komoditas ?: null,
                         'rata_rata_produksi_per_bulan' => $klm['rata_rata_produksi_per_bulan'] !== '' ? $klm['rata_rata_produksi_per_bulan'] : null,
                     ]);
+
+                    $jumlahKolamTersimpan++;
                 }
             }
 
@@ -312,17 +408,40 @@ class RegisterPokdakan extends Component
                 'tanggal_pengajuan' => now(),
                 'status_pengajuan' => 'Verifikasi Staf',
             ]);
+
+            $summary = [
+                'nama_kelompok' => $kelompok->nama_kelompok,
+                'bidang_usaha' => $finalBidangUsaha,
+                'jenis_usaha' => $finalJenisUsaha,
+                'nama_ketua' => $namaKetua,
+                'nik_ketua' => $nikKetua,
+                'jumlah_anggota' => $jumlahAnggotaTersimpan,
+                'jumlah_kolam' => $jumlahKolamTersimpan,
+                'tanggal_pengajuan' => now()->format('d M Y, H:i'),
+            ];
         });
 
-        session()->flash('success', 'Pendaftaran Kelompok Pembudidaya Ikan berhasil dikirim!');
+        session()->flash('success', 'Pendaftaran Kelompok Pembudidaya Ikan berhasil dikirim! Dokumen formulir dapat dicetak setelah diverifikasi dan disetujui oleh Kepala Dinas.');
 
-        if ($registeredKelompok) {
-            session()->flash('registered_kelompok_id', $registeredKelompok->id);
-            session()->flash('registered_kelompok_nama', $registeredKelompok->nama_kelompok);
-        }
-
-        $this->reset();
-        $this->mount();
+        $this->reset([
+            'nama_kelompok',
+            'alamat_sekretariat',
+            'rt_kelompok',
+            'kelurahan_kelompok',
+            'kecamatan',
+            'tanggal_didirikan',
+            'bidang_usaha',
+            'bidang_usaha_lainnya',
+            'jenis_usaha',
+            'jenis_usaha_lainnya',
+            'berkas_berita_acara',
+            'berkas_sk_kelurahan',
+            'berkas_keterangan_usaha',
+            'berkas_profil_dokumentasi',
+        ]);
+        $this->initializeFormState();
+        $this->submittedSummary = $summary;
+        $this->showSuccessModal = true;
     }
 
     #[Layout('components.layouts.app')]
@@ -331,6 +450,9 @@ class RegisterPokdakan extends Component
         return view('livewire.register-pokdakan', [
             'daftarJabatan' => Profesi::where('is_active', true)->get(),
             'ketuaProfesiIds' => Profesi::where('nama_profesi', 'like', '%Ketua%')->pluck('id')->toArray(),
+            'bidangUsahaOptions' => self::BIDANG_USAHA_OPTIONS,
+            'komoditasOptions' => self::KOMODITAS_OPTIONS,
+            'minPersonil' => self::MIN_PERSONIL,
         ]);
     }
 }

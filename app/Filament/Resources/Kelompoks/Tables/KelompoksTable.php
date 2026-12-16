@@ -279,7 +279,8 @@ class KelompoksTable
                         ->icon('heroicon-o-printer')
                         ->color('info')
                         ->url(fn ($record) => route('pokdakan.formulir', $record))
-                        ->openUrlInNewTab(),
+                        ->openUrlInNewTab()
+                        ->visible(fn ($record): bool => $record->isApprovedByKadis()),
 
                     Action::make('export_excel')
                         ->label('Unduh Excel (.xlsx)')

@@ -70,6 +70,7 @@ class CekStatusRegistrasi extends Component
             'berkas_sk_final' => $riwayat->berkas_sk_final,
             'nomor_kartu_kusuka' => $riwayat->nomor_kartu_kusuka ?: $pelakuUsaha->no_kartu_kusuka,
             'berkas_kartu_kusuka' => $riwayat->berkas_kartu_kusuka,
+            'is_approved_by_kadis' => $kelompok->isApprovedByKadis(),
             'jumlah_kolam' => $kelompok->kolam_budidayas()->count(),
             'total_luas_kolam' => (float) $kelompok->kolam_budidayas()->sum('luas_kolam'),
             'catatan_penolakan' => $riwayat->catatan_penolakan,

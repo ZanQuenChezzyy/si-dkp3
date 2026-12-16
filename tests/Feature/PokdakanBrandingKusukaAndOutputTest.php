@@ -23,7 +23,7 @@ beforeEach(function () {
     $this->seed(UserRolePermissionSeeder::class);
 });
 
-test('beranda menampilkan nama dinas lengkap, sistem pendaftaran pokdakan, dan bebas dari teks lama atau penyuluh', function () {
+test('beranda menampilkan tema terang, nama dinas lengkap, alur berpanah, dan tanpa bagian persyaratan pendaftaran', function () {
     $response = $this->get('/');
 
     $response->assertStatus(200)
@@ -31,6 +31,9 @@ test('beranda menampilkan nama dinas lengkap, sistem pendaftaran pokdakan, dan b
         ->assertSee('Kota Bontang')
         ->assertSee('Sistem Pendaftaran Pokdakan')
         ->assertSee('Sistem Pendaftaran Kelompok Pembudidaya Ikan (Pokdakan) Kota Bontang')
+        ->assertSee('toggleTheme()')
+        ->assertSee('Alur Pendaftaran Pokdakan')
+        ->assertDontSee('Persyaratan Pendaftaran Pokdakan')
         ->assertDontSee('SI Pengelolaan Pokdakan')
         ->assertDontSee('Sistem Informasi Pengelolaan Data Perikanan Kota Bontang')
         ->assertDontSee('Penyuluh')
@@ -76,6 +79,7 @@ test('cek status menampilkan kartu kusuka pada hasil akhir pendaftaran', functio
         'jenis_permohonan' => 'Registrasi Baru',
         'tanggal_pengajuan' => now(),
         'status_pengajuan' => 'Selesai',
+        'tanggal_ttd_kadis' => now(),
         'nomor_sk' => '523/020/DKP3-PB/2026',
         'berkas_sk_final' => 'sk_final/sk_bahari.pdf',
         'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0088',
@@ -93,7 +97,7 @@ test('cek status menampilkan kartu kusuka pada hasil akhir pendaftaran', functio
         ->assertSee('Cetak Formulir Pendaftaran');
 });
 
-test('output formulir cetak menampilkan kop dinas, jabatan pengurus, luasan kolam budidaya, dan kartu kusuka', function () {
+test('output formulir cetak hanya bisa diakses setelah diverifikasi kepala dinas, menampilkan barcode TTD kadis, dan tanpa TTD ketua', function () {
     $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
 
     $kelompok = Kelompok::create([
@@ -129,11 +133,22 @@ test('output formulir cetak menampilkan kop dinas, jabatan pengurus, luasan kola
         'rata_rata_produksi_per_bulan' => 310.00,
     ]);
 
-    RiwayatRegistrasi::create([
+    $riwayat = RiwayatRegistrasi::create([
         'kelompok_id' => $kelompok->id,
         'jenis_permohonan' => 'Registrasi Baru',
         'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Menunggu TTD Kadis',
+    ]);
+
+    // Sebelum disetujui Kepala Dinas -> 403
+    $this->get(route('pokdakan.formulir', $kelompok))
+        ->assertForbidden()
+        ->assertSee('Dokumen Formulir Belum Dapat Dicetak');
+
+    // Setelah diverifikasi & disetujui Kepala Dinas -> 200 dengan barcode QR SVG dan tanpa TTD Ketua
+    $riwayat->update([
         'status_pengajuan' => 'Selesai',
+        'tanggal_ttd_kadis' => now(),
         'nomor_sk' => '523/055/DKP3-PB/2026',
         'nomor_kartu_kusuka' => 'KUSUKA-6474-2026-0099',
         'berkas_kartu_kusuka' => 'kartu_kusuka/mutiara.pdf',
@@ -152,7 +167,10 @@ test('output formulir cetak menampilkan kop dinas, jabatan pengurus, luasan kola
         ->assertSee('175,50')
         ->assertSee('Ikan Nila Merah')
         ->assertSee('310,00')
-        ->assertSee('KUSUKA-6474-2026-0099');
+        ->assertSee('KUSUKA-6474-2026-0099')
+        ->assertSee('Barcode Verifikasi Kepala Dinas')
+        ->assertSee('Dinas Ketahanan Pangan, Pertanian, dan Perikanan Kota Bontang')
+        ->assertDontSee('Ketua Pokdakan Pokdakan Mutiara Laut');
 });
 
 test('output excel xlsx menghasilkan 3 sheet valid berisi data pokdakan, pengurus jabatan, luasan kolam, dan kartu kusuka', function () {

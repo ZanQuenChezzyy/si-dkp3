@@ -12,11 +12,11 @@
                 Formulir Pendaftaran Pokdakan
             </h1>
             <p class="text-slate-400 text-xs sm:text-base font-normal max-w-2xl mx-auto leading-relaxed px-2">
-                Daftarkan Kelompok Pembudidaya Ikan Anda. Lengkapi identitas kelompok, pengurus sesuai jabatan, daftar luasan kolam budidaya, dan dokumen legalitas.
+                Daftarkan Kelompok Pembudidaya Ikan Anda. Lengkapi identitas kelompok, minimal {{ $minPersonil }} personil pengurus sesuai jabatan, daftar luasan kolam budidaya, dan dokumen legalitas.
             </p>
         </div>
 
-        <!-- Progress Indicators (Responsive: Pill for Mobile, 4-Step Stepper for Tablet & Laptop) -->
+        <!-- Progress Indicators -->
         <div class="mb-8 sm:mb-12">
             <!-- Mobile Step Indicator (< sm) -->
             <div class="sm:hidden bg-slate-900/70 border border-slate-800 rounded-2xl p-4 backdrop-blur-md">
@@ -24,7 +24,6 @@
                     <span class="text-slate-400 font-medium">Progres Pendaftaran</span>
                     <span class="text-cyan-400 font-bold" x-text="'Langkah ' + step + ' dari 4'"></span>
                 </div>
-                <!-- Progress bar -->
                 <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
                     <div class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-500"
                          :style="'width: ' + ((step / 4) * 100) + '%'"></div>
@@ -41,7 +40,6 @@
                     <div class="w-full border-t border-slate-800"></div>
                 </div>
                 <div class="relative flex justify-between">
-                    <!-- Step 1 -->
                     <div class="flex flex-col items-center">
                         <div class="h-10 w-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow-md"
                              :class="step >= 1 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
@@ -50,7 +48,6 @@
                         <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
                               :class="step >= 1 ? 'text-cyan-400' : 'text-slate-500'">Informasi Kelompok</span>
                     </div>
-                    <!-- Step 2 -->
                     <div class="flex flex-col items-center">
                         <div class="h-10 w-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow-md"
                              :class="step >= 2 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
@@ -59,7 +56,6 @@
                         <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
                               :class="step >= 2 ? 'text-cyan-400' : 'text-slate-500'">Pengurus &amp; Anggota</span>
                     </div>
-                    <!-- Step 3 -->
                     <div class="flex flex-col items-center">
                         <div class="h-10 w-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow-md"
                              :class="step >= 3 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
@@ -68,7 +64,6 @@
                         <span class="mt-2.5 text-xs font-semibold tracking-wide transition-colors duration-300"
                               :class="step >= 3 ? 'text-cyan-400' : 'text-slate-500'">Luasan Kolam</span>
                     </div>
-                    <!-- Step 4 -->
                     <div class="flex flex-col items-center">
                         <div class="h-10 w-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 shadow-md"
                              :class="step >= 4 ? 'border-cyan-500 bg-cyan-950/80 text-cyan-400 ring-4 ring-cyan-500/20' : 'border-slate-800 bg-slate-900 text-slate-500'">
@@ -83,7 +78,6 @@
 
         <!-- Form Card Container -->
         <div class="bg-slate-900/60 backdrop-blur-xl border border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 shadow-2xl relative overflow-hidden">
-            <!-- Glow background effect -->
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <form wire:submit="submit">
@@ -112,24 +106,52 @@
                             @error('nama_kelompok') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
                         </div>
 
-                        <div class="space-y-1.5">
+                        <!-- Bidang Usaha (Select + Lainnya) -->
+                        <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Bidang Usaha <span class="text-red-400">*</span>
                             </label>
-                            <input type="text" wire:model="bidang_usaha"
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-                                   placeholder="Contoh: Pembesaran / Pembenihan">
+                            <select wire:model.live="bidang_usaha"
+                                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                                <option value="">-- Pilih Bidang Usaha --</option>
+                                @foreach($bidangUsahaOptions as $opsiBidang)
+                                    <option value="{{ $opsiBidang }}">{{ $opsiBidang }}</option>
+                                @endforeach
+                            </select>
                             @error('bidang_usaha') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+
+                            @if($bidang_usaha === 'Lainnya')
+                                <div class="pt-1">
+                                    <input type="text" wire:model="bidang_usaha_lainnya"
+                                           class="w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                                           placeholder="Tuliskan bidang usaha lainnya secara manual...">
+                                    @error('bidang_usaha_lainnya') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                            @endif
                         </div>
 
-                        <div class="space-y-1.5">
+                        <!-- Jenis Usaha / Komoditas (Select + Lainnya) -->
+                        <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-300">
                                 Jenis Usaha / Komoditas <span class="text-red-400">*</span>
                             </label>
-                            <input type="text" wire:model="jenis_usaha"
-                                   class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
-                                   placeholder="Contoh: Ikan Nila / Ikan Lele / Patin">
+                            <select wire:model.live="jenis_usaha"
+                                    class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all">
+                                <option value="">-- Pilih Jenis Usaha / Komoditas --</option>
+                                @foreach($komoditasOptions as $opsiKomoditas)
+                                    <option value="{{ $opsiKomoditas }}">{{ $opsiKomoditas }}</option>
+                                @endforeach
+                            </select>
                             @error('jenis_usaha') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+
+                            @if($jenis_usaha === 'Lainnya')
+                                <div class="pt-1">
+                                    <input type="text" wire:model="jenis_usaha_lainnya"
+                                           class="w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                                           placeholder="Tuliskan jenis usaha / komoditas lainnya secara manual...">
+                                    @error('jenis_usaha_lainnya') <span class="text-red-400 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                </div>
+                            @endif
                         </div>
 
                         <div class="space-y-1.5">
@@ -173,7 +195,7 @@
                     </div>
                 </div>
 
-                <!-- STEP 2: Data Pengurus & Anggota Kelompok (Terpadu) -->
+                <!-- STEP 2: Data Pengurus & Anggota Kelompok (Minimal 4 Personil) -->
                 <div x-show="step === 2"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 translate-x-4"
@@ -183,19 +205,19 @@
 
                     <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-4">
                         <div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <h3 class="text-xl sm:text-2xl font-bold text-white">Daftar Pengurus &amp; Anggota</h3>
-                                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
-                                    {{ count($anggota) }} Personil
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                                    {{ count($anggota) }} Personil (Min. {{ $minPersonil }})
                                 </span>
                             </div>
                             <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                                Masukkan seluruh personil kelompok. Pembeda peran (<em>Ketua</em>, <em>Sekretaris</em>, <em>Bendahara</em>, <em>Anggota</em>) ditentukan dari pilihan <span class="text-cyan-400 font-semibold">Jabatan</span>.
+                                Wajib mengisi minimal <span class="text-cyan-400 font-semibold">{{ $minPersonil }} personil</span> (termasuk minimal 1 Ketua). Pembeda peran ditentukan dari pilihan <span class="text-cyan-400 font-semibold">Jabatan</span>.
                             </p>
                         </div>
 
                         <button type="button" wire:click="addAnggota"
-                                class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm">
+                                class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             Tambah Anggota
                         </button>
@@ -232,7 +254,7 @@
                                     @endif
                                 </div>
 
-                                @if(count($anggota) > 1)
+                                @if(count($anggota) > $minPersonil)
                                 <button type="button" wire:click="removeAnggota({{ $index }})"
                                         class="text-slate-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-slate-900 transition-colors"
                                         title="Hapus Personil">
@@ -327,7 +349,7 @@
                     </div>
                 </div>
 
-                <!-- STEP 3: Daftar Luasan Kolam Budidaya -->
+                <!-- STEP 3: Daftar Luasan Kolam Budidaya (Layout 2 Kolom x 2 Baris + Select Komoditas) -->
                 <div x-show="step === 3"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 translate-x-4"
@@ -349,7 +371,7 @@
                         </div>
 
                         <button type="button" wire:click="addKolam"
-                                class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm">
+                                class="w-full sm:w-auto px-4 py-2.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 hover:text-cyan-300 text-xs sm:text-sm font-bold rounded-xl border border-cyan-500/30 transition-all flex items-center justify-center gap-2 shadow-sm shrink-0">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                             Tambah Kolam
                         </button>
@@ -372,7 +394,7 @@
 
                     <div class="space-y-4">
                         @foreach($kolam as $index => $klm)
-                        <div wire:key="kolam-{{ $index }}" class="bg-slate-950/60 border border-slate-800 hover:border-slate-700 rounded-2xl p-4 sm:p-6 transition-all">
+                        <div wire:key="kolam-{{ $index }}" class="bg-slate-950/60 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 sm:p-6 transition-all">
                             <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
                                 <div class="flex items-center gap-2">
                                     <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-bold flex items-center justify-center">
@@ -392,45 +414,63 @@
                                 @endif
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                                <div class="space-y-1">
-                                    <label class="block text-xs font-medium text-slate-300">
+                            <!-- 2 Kolom x 2 Baris -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                                <!-- Row 1, Col 1 -->
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-300">
                                         Nama Kolam <span class="text-red-400">*</span>
                                     </label>
                                     <input type="text" wire:model.live="kolam.{{ $index }}.nama_kolam"
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                            placeholder="Contoh: Kolam Bioflok 1">
-                                    @error('kolam.'.$index.'.nama_kolam') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                    @error('kolam.'.$index.'.nama_kolam') <span class="text-red-400 text-xs block">{{ $message }}</span> @enderror
                                 </div>
 
-                                <div class="space-y-1">
-                                    <label class="block text-xs font-medium text-slate-300">
+                                <!-- Row 1, Col 2 -->
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-300">
                                         Luas Kolam (m&sup2;) <span class="text-red-400">*</span>
                                     </label>
                                     <input type="number" step="0.01" min="0" wire:model.live="kolam.{{ $index }}.luas_kolam"
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                            placeholder="Contoh: 120">
-                                    @error('kolam.'.$index.'.luas_kolam') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                    @error('kolam.'.$index.'.luas_kolam') <span class="text-red-400 text-xs block">{{ $message }}</span> @enderror
                                 </div>
 
-                                <div class="space-y-1">
-                                    <label class="block text-xs font-medium text-slate-300">
+                                <!-- Row 2, Col 1: Select Komoditas Budidaya + Lainnya -->
+                                <div class="space-y-2">
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-300">
                                         Komoditas Budidaya <span class="text-red-400">*</span>
                                     </label>
-                                    <input type="text" wire:model="kolam.{{ $index }}.komoditas_budidaya"
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
-                                           placeholder="Contoh: Ikan Nila">
-                                    @error('kolam.'.$index.'.komoditas_budidaya') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                    <select wire:model.live="kolam.{{ $index }}.komoditas_budidaya"
+                                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                        <option value="">-- Pilih Komoditas Budidaya --</option>
+                                        @foreach($komoditasOptions as $opsiKomoditas)
+                                            <option value="{{ $opsiKomoditas }}">{{ $opsiKomoditas }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('kolam.'.$index.'.komoditas_budidaya') <span class="text-red-400 text-xs block">{{ $message }}</span> @enderror
+
+                                    @if(($klm['komoditas_budidaya'] ?? '') === 'Lainnya')
+                                        <div class="pt-1">
+                                            <input type="text" wire:model="kolam.{{ $index }}.komoditas_budidaya_lainnya"
+                                                   class="w-full bg-slate-950 border border-cyan-500/50 rounded-xl px-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                                   placeholder="Tuliskan komoditas budidaya lainnya secara manual...">
+                                            @error('kolam.'.$index.'.komoditas_budidaya_lainnya') <span class="text-red-400 text-xs block mt-1">{{ $message }}</span> @enderror
+                                        </div>
+                                    @endif
                                 </div>
 
-                                <div class="space-y-1">
-                                    <label class="block text-xs font-medium text-slate-300">
+                                <!-- Row 2, Col 2 -->
+                                <div class="space-y-1.5">
+                                    <label class="block text-xs sm:text-sm font-medium text-slate-300">
                                         Rata-rata Produksi / Bulan (kg) <span class="text-red-400">*</span>
                                     </label>
                                     <input type="number" step="0.01" min="0" wire:model.live="kolam.{{ $index }}.rata_rata_produksi_per_bulan"
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500"
                                            placeholder="Contoh: 250">
-                                    @error('kolam.'.$index.'.rata_rata_produksi_per_bulan') <span class="text-red-400 text-[11px] block">{{ $message }}</span> @enderror
+                                    @error('kolam.'.$index.'.rata_rata_produksi_per_bulan') <span class="text-red-400 text-xs block">{{ $message }}</span> @enderror
                                 </div>
                             </div>
                         </div>
@@ -590,29 +630,6 @@
                     </div>
                 </div>
 
-                <!-- Success Flash Banner -->
-                @if (session()->has('success'))
-                    <div class="mt-6 p-4 sm:p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm space-y-3">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span class="font-semibold">{{ session('success') }}</span>
-                        </div>
-                        @if (session()->has('registered_kelompok_id'))
-                            <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                                <a href="{{ route('pokdakan.formulir', session('registered_kelompok_id')) }}" target="_blank"
-                                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                    Cetak Output Formulir ({{ session('registered_kelompok_nama') }})
-                                </a>
-                                <a href="/cek-status" wire:navigate
-                                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 font-semibold text-xs transition-all">
-                                    Cek Status &amp; Hasil Akhir &rarr;
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-                @endif
-
             </form>
         </div>
 
@@ -625,4 +642,87 @@
             </a>
         </div>
     </div>
+
+    <!-- LARGE SUCCESS MODAL SETELAH PENDAFTARAN BERHASIL -->
+    @if($showSuccessModal && $submittedSummary)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/85 backdrop-blur-md"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="modal-success-title">
+            <div class="w-full max-w-3xl bg-slate-900 border border-cyan-500/40 rounded-3xl p-6 sm:p-10 shadow-[0_0_60px_rgba(6,182,212,0.25)] relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 space-y-6">
+                    <!-- Icon & Heading -->
+                    <div class="text-center space-y-3">
+                        <div class="mx-auto w-20 h-20 rounded-full bg-emerald-500/20 border-2 border-emerald-400/50 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                            <svg class="w-11 h-11 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                        <h2 id="modal-success-title" class="text-2xl sm:text-3xl font-black text-white">
+                            Pendaftaran Pokdakan Berhasil Dikirim!
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed">
+                            Terima kasih. Data pendaftaran kelompok Anda telah tersimpan di sistem <strong class="text-cyan-300">Dinas Ketahanan Pangan, Perikanan, dan Pertanian Kota Bontang</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Ringkasan Pendaftaran -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="block text-xs text-slate-400">Nama Kelompok</span>
+                            <span class="font-bold text-white text-base">{{ $submittedSummary['nama_kelompok'] }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Tanggal Pengajuan</span>
+                            <span class="font-semibold text-slate-200">{{ $submittedSummary['tanggal_pengajuan'] }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Ketua Kelompok &amp; NIK</span>
+                            <span class="font-semibold text-cyan-300">{{ $submittedSummary['nama_ketua'] }} ({{ $submittedSummary['nik_ketua'] }})</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Bidang &amp; Komoditas</span>
+                            <span class="font-semibold text-slate-200">{{ $submittedSummary['bidang_usaha'] }} &bull; {{ $submittedSummary['jenis_usaha'] }}</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Total Personil Terdaftar</span>
+                            <span class="font-bold text-emerald-400">{{ $submittedSummary['jumlah_anggota'] }} Orang</span>
+                        </div>
+                        <div>
+                            <span class="block text-xs text-slate-400">Total Kolam Budidaya</span>
+                            <span class="font-bold text-cyan-400">{{ $submittedSummary['jumlah_kolam'] }} Kolam</span>
+                        </div>
+                    </div>
+
+                    <!-- Pemberitahuan Verifikasi Kepala Dinas -->
+                    <div class="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 flex items-start gap-3.5">
+                        <svg class="w-6 h-6 shrink-0 text-amber-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                        <div class="text-xs sm:text-sm leading-relaxed">
+                            <p class="font-bold text-amber-300 mb-1">Cetak Dokumen Formulir Menunggu Verifikasi Kepala Dinas</p>
+                            <p class="text-slate-300">
+                                Dokumen output formulir pendaftaran (berisi tanda tangan barcode resmi Kepala Dinas) <strong>belum dapat dicetak</strong> sebelum pengajuan diverifikasi dan disetujui oleh <strong>Kepala Dinas</strong>. Silakan pantau status pengajuan Anda secara berkala melalui menu <strong>Cek Status</strong> menggunakan NIK Ketua.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Modal Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                        <a href="/cek-status" wire:navigate
+                           class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-extrabold text-sm text-slate-950 bg-cyan-400 hover:bg-cyan-300 shadow-[0_0_25px_rgba(34,211,238,0.4)] transition-all text-center">
+                            Lacak Status Pendaftaran &rarr;
+                        </a>
+                        <button type="button" wire:click="closeSuccessModal"
+                                class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-sm text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all">
+                            Tutup &amp; Kembali ke Formulir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

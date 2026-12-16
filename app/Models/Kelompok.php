@@ -83,4 +83,18 @@ class Kelompok extends Model
     {
         return $this->hasMany(KolamBudidaya::class);
     }
+
+    /**
+     * Memeriksa apakah pendaftaran kelompok telah diverifikasi dan disetujui oleh Kepala Dinas.
+     */
+    public function isApprovedByKadis(): bool
+    {
+        $riwayat = $this->relationLoaded('latestRiwayatRegistrasi')
+            ? $this->getRelation('latestRiwayatRegistrasi')
+            : $this->latestRiwayatRegistrasi()->first();
+
+        return $riwayat !== null
+            && in_array($riwayat->status_pengajuan, ['Selesai', 'Diterima'], true)
+            && $riwayat->tanggal_ttd_kadis !== null;
+    }
 }

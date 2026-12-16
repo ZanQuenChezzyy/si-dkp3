@@ -162,21 +162,28 @@
         }
         .signatures {
             margin-top: 34px;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            display: flex;
+            justify-content: flex-end;
             font-size: 10pt;
             page-break-inside: avoid;
         }
         .sig-block {
+            width: 300px;
             text-align: center;
         }
-        .sig-space {
-            height: 68px;
+        .qr-wrapper {
+            margin: 12px auto;
+            display: inline-flex;
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
         }
-        .sig-name {
-            font-weight: 700;
-            text-decoration: underline;
+        .qr-caption {
+            font-size: 8.5pt;
+            color: #334155;
+            margin: 4px 0 0 0;
+            line-height: 1.35;
         }
         @media print {
             body {
@@ -402,19 +409,18 @@
             </table>
         </div>
 
-        <!-- Tanda Tangan -->
+        <!-- Tanda Tangan Barcode Resmi Kepala Dinas (Tanpa Tanda Tangan Ketua Kelompok) -->
         <div class="signatures">
             <div class="sig-block">
-                <p>Mengetahui,</p>
-                <p><strong>Ketua Pokdakan {{ $kelompok->nama_kelompok }}</strong></p>
-                <div class="sig-space"></div>
-                <p class="sig-name">{{ $ketua?->pelaku_usaha?->nama ?: '(............................................)' }}</p>
-            </div>
-            <div class="sig-block">
-                <p>Bontang, {{ now()->format('d F Y') }}</p>
-                <p><strong>Kepala Dinas Ketahanan Pangan,<br>Perikanan, dan Pertanian Kota Bontang</strong></p>
-                <div class="sig-space"></div>
-                <p class="sig-name">(............................................)</p>
+                <p style="margin: 0 0 4px 0;">Bontang, {{ $tanggalPengesahan }}</p>
+                <p style="margin: 0;"><strong>Kepala Dinas Ketahanan Pangan,<br>Perikanan, dan Pertanian Kota Bontang</strong></p>
+                <div class="qr-wrapper" title="{{ $verificationText }}">
+                    {!! $qrCodeSvg !!}
+                </div>
+                <p class="qr-caption">
+                    <strong>Terverifikasi &amp; Disetujui Elektronik</strong><br>
+                    Scan barcode untuk melihat bukti keabsahan dokumen resmi dari Kepala Dinas.
+                </p>
             </div>
         </div>
     </div>

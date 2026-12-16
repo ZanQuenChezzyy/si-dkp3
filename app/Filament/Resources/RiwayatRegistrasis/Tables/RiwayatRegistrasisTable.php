@@ -253,7 +253,7 @@ class RiwayatRegistrasisTable
                                 ->send();
                         })
                         ->visible(fn ($record) => $record->status_pengajuan === 'Menunggu TTD Kadis'
-                            && (auth()->user()?->hasAnyRole(['Administrator', 'Kadis', 'Staf Pembudidaya']) || auth()->user()?->hasPermissionTo('TTD Kadis Pokdakan'))
+                            && (auth()->user()?->hasAnyRole(['Administrator', 'Kadis']) || auth()->user()?->hasPermissionTo('TTD Kadis Pokdakan'))
                         ),
 
                     // ==========================================
@@ -293,7 +293,8 @@ class RiwayatRegistrasisTable
                         ->icon('heroicon-o-printer')
                         ->color('info')
                         ->url(fn ($record) => route('pokdakan.formulir', $record->kelompok_id))
-                        ->openUrlInNewTab(),
+                        ->openUrlInNewTab()
+                        ->visible(fn ($record): bool => in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null),
 
                     Action::make('export_excel')
                         ->label('Unduh Excel (.xlsx)')
