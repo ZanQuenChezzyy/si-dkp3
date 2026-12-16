@@ -520,3 +520,55 @@ test('staf menginput data SK dan KUSUKA sedangkan kabid dan kadis hanya approve 
         ->and($kelompok->fresh()->isApprovedByKadis())->toBeTrue()
         ->and($pelakuKetua->fresh()->no_kartu_kusuka)->toBe('KUSUKA-STAF-321');
 });
+
+test('lacak status tetap menemukan nik ketua meski ada spasi, jabatan pivot kosong, atau punya kelompok lama', function () {
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    // Kelompok lama tanpa riwayat
+    $kelompokLama = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Lama',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Nila',
+    ]);
+
+    // Kelompok baru dengan riwayat
+    $kelompokBaru = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Baru Aktif',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Lele',
+    ]);
+
+    $pelakuKetua = PelakuUsaha::create([
+        'nik' => '6474013344556677',
+        'nama' => 'Pak Ketua Multi',
+        'profesi_id' => $ketuaProfesi->id,
+    ]);
+
+    // Di kelompok lama jabatan Ketua, di kelompok baru jabatan pivot kosong (seperti input manual dari admin)
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompokLama->id,
+        'pelaku_usaha_id' => $pelakuKetua->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompokBaru->id,
+        'pelaku_usaha_id' => $pelakuKetua->id,
+        'jabatan' => null,
+    ]);
+
+    RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompokBaru->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Persetujuan Kabid',
+    ]);
+
+    // Cari dengan spasi pada NIK -> tetap ketemu kelompok terbaru yang punya riwayat
+    Livewire::test(CekStatusRegistrasi::class)
+        ->set('nik', '6474 0133 4455 6677 ')
+        ->call('cari')
+        ->assertSet('errorMessage', '')
+        ->assertSet('hasil.nama_kelompok', 'Pokdakan Baru Aktif')
+        ->assertSet('hasil.status', 'Persetujuan Kabid');
+});

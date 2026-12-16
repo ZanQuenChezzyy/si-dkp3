@@ -213,6 +213,12 @@ class RegisterPokdakan extends Component
                 'kelurahan_kelompok.required' => 'Kelurahan kelompok wajib diisi.',
             ]);
         } elseif ($this->currentStep === 2) {
+            // Normalisasi spasi/tanda hubung pada NIK dan No. KK sebelum validasi
+            foreach ($this->anggota as $idx => $item) {
+                $this->anggota[$idx]['nik'] = (string) preg_replace('/[\s-]+/', '', trim((string) ($item['nik'] ?? '')));
+                $this->anggota[$idx]['no_kk'] = (string) preg_replace('/[\s-]+/', '', trim((string) ($item['no_kk'] ?? '')));
+            }
+
             $allowedJabatanIds = Profesi::where('is_active', true)
                 ->whereIn('nama_profesi', Profesi::ALLOWED_JABATAN)
                 ->pluck('id')
@@ -365,23 +371,25 @@ class RegisterPokdakan extends Component
 
             // 2. Simpan Semua Personil (Ketua dan Anggota)
             foreach ($this->anggota as $agt) {
-                if (! empty($agt['nik']) && ! empty($agt['nama'])) {
+                $cleanNik = (string) preg_replace('/[\s-]+/', '', trim((string) ($agt['nik'] ?? '')));
+                $cleanNoKk = (string) preg_replace('/[\s-]+/', '', trim((string) ($agt['no_kk'] ?? '')));
+                if ($cleanNik !== '' && ! empty($agt['nama'])) {
                     $profesiModel = $profesis->get($agt['profesi_id']);
                     $namaJabatan = $profesiModel ? $profesiModel->nama_profesi : 'Anggota';
                     $noBpjs = trim((string) ($agt['no_bpjs_ketenagakerjaan'] ?? ''));
 
                     $pelakuUsaha = PelakuUsaha::updateOrCreate(
-                        ['nik' => $agt['nik']],
+                        ['nik' => $cleanNik],
                         [
-                            'no_kk' => $agt['no_kk'] ?? null,
+                            'no_kk' => $cleanNoKk !== '' ? $cleanNoKk : null,
                             'no_bpjs_ketenagakerjaan' => $noBpjs !== '' ? $noBpjs : null,
-                            'nama' => $agt['nama'],
+                            'nama' => trim((string) $agt['nama']),
                             'profesi_id' => $agt['profesi_id'],
                             'profesi' => $namaJabatan,
-                            'no_hp' => $agt['no_hp'] ?? null,
-                            'alamat_jalan' => $agt['alamat_jalan'] ?? null,
-                            'rt' => $agt['rt'] ?? null,
-                            'kelurahan' => $agt['kelurahan'] ?? null,
+                            'no_hp' => trim((string) ($agt['no_hp'] ?? '')) ?: null,
+                            'alamat_jalan' => trim((string) ($agt['alamat_jalan'] ?? '')) ?: null,
+                            'rt' => trim((string) ($agt['rt'] ?? '')) ?: null,
+                            'kelurahan' => trim((string) ($agt['kelurahan'] ?? '')) ?: null,
                         ]
                     );
 
@@ -393,8 +401,8 @@ class RegisterPokdakan extends Component
                     };
 
                     if ($jabatan === 'Ketua' && $nikKetua === '-') {
-                        $nikKetua = $agt['nik'];
-                        $namaKetua = $agt['nama'];
+                        $nikKetua = $cleanNik;
+                        $namaKetua = trim((string) $agt['nama']);
                     }
 
                     AnggotaKelompok::create([

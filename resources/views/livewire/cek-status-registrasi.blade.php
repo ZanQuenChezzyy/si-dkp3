@@ -26,7 +26,7 @@
                     </label>
                     <div class="flex flex-col sm:flex-row gap-3">
                         <div class="relative flex-1">
-                            <input type="text" wire:model="nik" maxlength="16"
+                            <input type="text" wire:model="nik" maxlength="25" inputmode="numeric"
                                    class="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all font-mono tracking-wider"
                                    placeholder="Contoh: 6474010101010001">
                         </div>

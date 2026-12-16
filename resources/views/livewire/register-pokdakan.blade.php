@@ -733,7 +733,7 @@
 
                     <!-- Modal Action Buttons -->
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                        <a href="/cek-status" wire:navigate
+                        <a href="{{ url('/cek-status?nik=' . urlencode($submittedSummary['nik_ketua'] ?? '')) }}" wire:navigate
                            class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-extrabold text-sm text-white dark:text-slate-950 bg-cyan-600 hover:bg-cyan-500 dark:bg-cyan-400 dark:hover:bg-cyan-300 shadow-lg shadow-cyan-500/30 transition-all text-center">
                             Lacak Status Pendaftaran &rarr;
                         </a>
