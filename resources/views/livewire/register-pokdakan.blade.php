@@ -178,7 +178,9 @@
                         </div>
 
                         <div class="space-y-1.5">
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">RT</label>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                RT <span class="text-red-500 dark:text-red-400">*</span>
+                            </label>
                             <input type="text" wire:model="rt_kelompok"
                                    class="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="01">
@@ -186,7 +188,9 @@
                         </div>
 
                         <div class="space-y-1.5">
-                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">Kelurahan</label>
+                            <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                Kelurahan <span class="text-red-500 dark:text-red-400">*</span>
+                            </label>
                             <input type="text" wire:model="kelurahan_kelompok"
                                    class="w-full bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent transition-all"
                                    placeholder="Contoh: Tanjung Laut Indah">
@@ -313,10 +317,13 @@
                             <!-- Baris KK, No. BPJS, Alamat, RT, Kelurahan -->
                             <div class="mt-4 pt-3.5 border-t border-slate-200 dark:border-slate-800/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
                                 <div class="sm:col-span-1 lg:col-span-2 space-y-1">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">No. Kartu Keluarga (KK)</label>
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                                        No. Kartu Keluarga (KK) <span class="text-red-500 dark:text-red-400">*</span>
+                                    </label>
                                     <input type="text" wire:model="anggota.{{ $index }}.no_kk" maxlength="16"
                                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="16 Digit No. KK">
+                                    @error('anggota.'.$index.'.no_kk') <span class="text-red-500 dark:text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="sm:col-span-1 lg:col-span-2 space-y-1">
@@ -338,17 +345,23 @@
                                 </div>
 
                                 <div class="sm:col-span-1 lg:col-span-2 space-y-1">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">RT</label>
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                                        RT <span class="text-red-500 dark:text-red-400">*</span>
+                                    </label>
                                     <input type="text" wire:model="anggota.{{ $index }}.rt"
                                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="01">
+                                    @error('anggota.'.$index.'.rt') <span class="text-red-500 dark:text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
 
                                 <div class="sm:col-span-1 lg:col-span-4 space-y-1">
-                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">Kelurahan</label>
+                                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                                        Kelurahan <span class="text-red-500 dark:text-red-400">*</span>
+                                    </label>
                                     <input type="text" wire:model="anggota.{{ $index }}.kelurahan"
                                            class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-cyan-500"
                                            placeholder="Kelurahan">
+                                    @error('anggota.'.$index.'.kelurahan') <span class="text-red-500 dark:text-red-400 text-[11px] block">{{ $message }}</span> @enderror
                                 </div>
                             </div>
 
@@ -496,7 +509,7 @@
 
                     <div class="border-b border-slate-200 dark:border-slate-800 pb-4 mb-6">
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Unggah Dokumen Legalitas</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Unggah berkas pendukung dalam format PDF atau Gambar (JPG/PNG, Maks. 2MB).</p>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Semua dokumen legalitas di bawah ini <strong>wajib diunggah</strong> dalam format PDF atau Gambar (JPG/PNG, Maks. 2MB).</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
@@ -504,7 +517,7 @@
                         <!-- File Upload 1: Berita Acara -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Berita Acara Pembentukan Kelompok
+                                Berita Acara Pembentukan Kelompok <span class="text-red-500 dark:text-red-400">*</span>
                             </label>
                             <div class="relative group">
                                 <input type="file" wire:model="berkas_berita_acara"
@@ -532,7 +545,7 @@
                         <!-- File Upload 2: SK Kelurahan -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Surat Keputusan (SK) Kelurahan <span class="text-slate-400 dark:text-slate-500 text-xs font-normal">(Bila Ada)</span>
+                                Surat Keputusan (SK) Kelurahan <span class="text-red-500 dark:text-red-400">*</span>
                             </label>
                             <div class="relative group">
                                 <input type="file" wire:model="berkas_sk_kelurahan"
@@ -560,7 +573,7 @@
                         <!-- File Upload 3: Keterangan Usaha -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Surat Keterangan Usaha
+                                Surat Keterangan Usaha <span class="text-red-500 dark:text-red-400">*</span>
                             </label>
                             <div class="relative group">
                                 <input type="file" wire:model="berkas_keterangan_usaha"
@@ -588,7 +601,7 @@
                         <!-- File Upload 4: Profil Dokumentasi -->
                         <div class="space-y-2">
                             <label class="block text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
-                                Profil &amp; Dokumentasi Sarana
+                                Profil &amp; Dokumentasi Sarana <span class="text-red-500 dark:text-red-400">*</span>
                             </label>
                             <div class="relative group">
                                 <input type="file" wire:model="berkas_profil_dokumentasi"

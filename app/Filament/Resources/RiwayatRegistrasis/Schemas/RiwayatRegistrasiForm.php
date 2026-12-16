@@ -46,44 +46,41 @@ class RiwayatRegistrasiForm
                                 ->required()
                                 ->default('Verifikasi Staf'),
                             TextInput::make('nomor_sk')
-                                ->label('Nomor SK Registrasi (Bila ada)'),
+                                ->label('Nomor SK Registrasi (Diinput Staf)'),
                             TextInput::make('nomor_kartu_kusuka')
-                                ->label('Nomor Kartu KUSUKA (Hasil Akhir)')
+                                ->label('Nomor Kartu KUSUKA (Diinput Staf)')
                                 ->visible(fn ($record): bool => ($record !== null && in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null)
-                                    || auth()->user()?->hasAnyRole(['Administrator', 'Kadis'])
+                                    || auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya'])
                                 ),
                         ]),
                     ]),
 
-                Section::make('Catatan Alur Verifikasi')
-                    ->description('Catatan berjenjang dari masing-masing pejabat/petugas yang berwenang.')
+                Section::make('Berkas Pengesahan & Catatan Staf')
+                    ->description('Seluruh input nomor/berkas SK dan Kartu KUSUKA dilengkapi oleh Staf. Kabid dan Kepala Dinas cukup melakukan persetujuan (approve).')
                     ->schema([
                         Grid::make(2)->schema([
                             Textarea::make('catatan_staf')
                                 ->label('Catatan Staf Pembudidaya')
                                 ->rows(2),
-                            Textarea::make('catatan_kabid')
-                                ->label('Disposisi / Catatan Kabid')
-                                ->rows(2),
                             Textarea::make('catatan_penolakan')
                                 ->label('Alasan Penolakan (Bila Ditolak)')
                                 ->rows(2),
                             FileUpload::make('berkas_sk_final')
-                                ->label('Berkas SK Resmi (TTD Kadis)')
+                                ->label('Berkas SK Resmi (Diunggah Staf)')
                                 ->directory('sk_final')
                                 ->disk('public')
                                 ->downloadable()
                                 ->openable()
                                 ->columnSpanFull(),
                             FileUpload::make('berkas_kartu_kusuka')
-                                ->label('Berkas Kartu KUSUKA (Hasil Akhir)')
+                                ->label('Berkas Kartu KUSUKA (Diunggah Staf)')
                                 ->directory('kartu_kusuka')
                                 ->disk('public')
                                 ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
                                 ->downloadable()
                                 ->openable()
                                 ->visible(fn ($record): bool => ($record !== null && in_array($record->status_pengajuan, ['Selesai', 'Diterima'], true) && $record->tanggal_ttd_kadis !== null)
-                                    || auth()->user()?->hasAnyRole(['Administrator', 'Kadis'])
+                                    || auth()->user()?->hasAnyRole(['Administrator', 'Staf Pembudidaya'])
                                 )
                                 ->columnSpanFull(),
                         ]),

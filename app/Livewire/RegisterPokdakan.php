@@ -56,10 +56,10 @@ class RegisterPokdakan extends Component
     #[Validate('nullable|string|max:255')]
     public $alamat_sekretariat;
 
-    #[Validate('nullable|string|max:255')]
+    #[Validate('required|string|max:255')]
     public $rt_kelompok;
 
-    #[Validate('nullable|string|max:255')]
+    #[Validate('required|string|max:255')]
     public $kelurahan_kelompok;
 
     #[Validate('nullable|string|max:255')]
@@ -86,17 +86,17 @@ class RegisterPokdakan extends Component
     // Step 3: Daftar Luasan Kolam Budidaya
     public array $kolam = [];
 
-    // Step 4: Berkas Legalitas
-    #[Validate('nullable|file|mimes:pdf,jpg,png|max:2048')]
+    // Step 4: Berkas Legalitas (Semua Wajib Diisi)
+    #[Validate('required|file|mimes:pdf,jpg,png|max:2048')]
     public $berkas_berita_acara;
 
-    #[Validate('nullable|file|mimes:pdf,jpg,png|max:2048')]
+    #[Validate('required|file|mimes:pdf,jpg,png|max:2048')]
     public $berkas_sk_kelurahan;
 
-    #[Validate('nullable|file|mimes:pdf,jpg,png|max:2048')]
+    #[Validate('required|file|mimes:pdf,jpg,png|max:2048')]
     public $berkas_keterangan_usaha;
 
-    #[Validate('nullable|file|mimes:pdf,jpg,png|max:2048')]
+    #[Validate('required|file|mimes:pdf,jpg,png|max:2048')]
     public $berkas_profil_dokumentasi;
 
     public function mount(): void
@@ -141,8 +141,10 @@ class RegisterPokdakan extends Component
 
     public function addAnggota(): void
     {
-        $anggotaProfesi = Profesi::where('nama_profesi', 'like', '%Anggota%')->first()
-            ?? Profesi::where('nama_profesi', 'like', '%Pembudidaya%')->first();
+        $anggotaProfesi = Profesi::where('nama_profesi', 'Anggota Pokdakan')->first()
+            ?? Profesi::whereIn('nama_profesi', Profesi::ALLOWED_JABATAN)
+                ->where('nama_profesi', 'like', '%Anggota%')
+                ->first();
 
         $defaultProfesiId = $anggotaProfesi ? $anggotaProfesi->id : null;
 
@@ -200,27 +202,44 @@ class RegisterPokdakan extends Component
                 'bidang_usaha_lainnya' => $this->bidang_usaha === 'Lainnya' ? 'required|string|max:255' : 'nullable|string|max:255',
                 'jenis_usaha' => 'required|string|max:255',
                 'jenis_usaha_lainnya' => $this->jenis_usaha === 'Lainnya' ? 'required|string|max:255' : 'nullable|string|max:255',
+                'rt_kelompok' => 'required|string|max:255',
+                'kelurahan_kelompok' => 'required|string|max:255',
             ], [
                 'bidang_usaha.required' => 'Bidang usaha wajib dipilih.',
                 'bidang_usaha_lainnya.required' => 'Bidang usaha lainnya wajib diisi.',
                 'jenis_usaha.required' => 'Jenis usaha / komoditas wajib dipilih.',
                 'jenis_usaha_lainnya.required' => 'Jenis usaha / komoditas lainnya wajib diisi.',
+                'rt_kelompok.required' => 'RT kelompok wajib diisi.',
+                'kelurahan_kelompok.required' => 'Kelurahan kelompok wajib diisi.',
             ]);
         } elseif ($this->currentStep === 2) {
+            $allowedJabatanIds = Profesi::where('is_active', true)
+                ->whereIn('nama_profesi', Profesi::ALLOWED_JABATAN)
+                ->pluck('id')
+                ->toArray();
+
             $this->validate([
                 'anggota' => 'required|array|min:'.self::MIN_PERSONIL,
                 'anggota.*.nik' => 'required|string|size:16',
+                'anggota.*.no_kk' => 'required|string|size:16',
                 'anggota.*.nama' => 'required|string|max:255',
-                'anggota.*.profesi_id' => 'required|exists:profesis,id',
+                'anggota.*.profesi_id' => ['required', 'exists:profesis,id', 'in:'.implode(',', $allowedJabatanIds)],
                 'anggota.*.no_hp' => 'required|string|max:255',
+                'anggota.*.rt' => 'required|string|max:255',
+                'anggota.*.kelurahan' => 'required|string|max:255',
                 'anggota.*.no_bpjs_ketenagakerjaan' => 'nullable|string|max:255',
             ], [
                 'anggota.min' => 'Minimal personil kelompok adalah '.self::MIN_PERSONIL.' orang.',
                 'anggota.*.nik.required' => 'NIK wajib diisi.',
                 'anggota.*.nik.size' => 'NIK harus 16 digit.',
+                'anggota.*.no_kk.required' => 'No. KK wajib diisi.',
+                'anggota.*.no_kk.size' => 'No. KK harus 16 digit.',
                 'anggota.*.nama.required' => 'Nama lengkap wajib diisi.',
                 'anggota.*.profesi_id.required' => 'Jabatan wajib dipilih.',
+                'anggota.*.profesi_id.in' => 'Jabatan yang dipilih tidak valid.',
                 'anggota.*.no_hp.required' => 'Nomor HP wajib diisi.',
+                'anggota.*.rt.required' => 'RT wajib diisi.',
+                'anggota.*.kelurahan.required' => 'Kelurahan wajib diisi.',
             ]);
 
             // Validasi duplikasi NIK di form
@@ -305,10 +324,15 @@ class RegisterPokdakan extends Component
     public function submit(): void
     {
         $this->validate([
-            'berkas_berita_acara' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'berkas_sk_kelurahan' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'berkas_keterangan_usaha' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
-            'berkas_profil_dokumentasi' => 'nullable|file|mimes:pdf,jpg,png|max:2048',
+            'berkas_berita_acara' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'berkas_sk_kelurahan' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'berkas_keterangan_usaha' => 'required|file|mimes:pdf,jpg,png|max:2048',
+            'berkas_profil_dokumentasi' => 'required|file|mimes:pdf,jpg,png|max:2048',
+        ], [
+            'berkas_berita_acara.required' => 'Berita Acara Pembentukan Kelompok wajib diunggah.',
+            'berkas_sk_kelurahan.required' => 'Surat Keputusan (SK) Kelurahan wajib diunggah.',
+            'berkas_keterangan_usaha.required' => 'Surat Keterangan Usaha wajib diunggah.',
+            'berkas_profil_dokumentasi.required' => 'Profil & Dokumentasi Sarana wajib diunggah.',
         ]);
 
         $finalBidangUsaha = $this->bidang_usaha === 'Lainnya'
@@ -459,8 +483,14 @@ class RegisterPokdakan extends Component
     #[Layout('components.layouts.app')]
     public function render()
     {
+        $daftarJabatan = Profesi::where('is_active', true)
+            ->whereIn('nama_profesi', Profesi::ALLOWED_JABATAN)
+            ->get()
+            ->sortBy(fn (Profesi $profesi): int => array_search($profesi->nama_profesi, Profesi::ALLOWED_JABATAN, true))
+            ->values();
+
         return view('livewire.register-pokdakan', [
-            'daftarJabatan' => Profesi::where('is_active', true)->get(),
+            'daftarJabatan' => $daftarJabatan,
             'ketuaProfesiIds' => Profesi::where('nama_profesi', 'like', '%Ketua%')->pluck('id')->toArray(),
             'bidangUsahaOptions' => self::BIDANG_USAHA_OPTIONS,
             'komoditasOptions' => self::KOMODITAS_OPTIONS,

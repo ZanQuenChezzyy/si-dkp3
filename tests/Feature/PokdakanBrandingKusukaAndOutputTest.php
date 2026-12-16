@@ -3,6 +3,7 @@
 use App\Filament\Resources\Kelompoks\Pages\CreateKelompok;
 use App\Filament\Resources\Kelompoks\Pages\ListKelompoks;
 use App\Filament\Resources\PelakuUsahas\Pages\ListPelakuUsahas;
+use App\Filament\Resources\RiwayatRegistrasis\Pages\ListRiwayatRegistrasis;
 use App\Livewire\CekStatusRegistrasi;
 use App\Models\AnggotaKelompok;
 use App\Models\Kelompok;
@@ -13,6 +14,7 @@ use App\Models\RiwayatRegistrasi;
 use App\Models\User;
 use Database\Seeders\ProfesiSeeder;
 use Database\Seeders\UserRolePermissionSeeder;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use OpenSpout\Reader\XLSX\Reader;
@@ -394,4 +396,127 @@ test('form kelompok tidak memiliki titik koordinat dan no kartu kusuka serta tgl
         ->filterTable('bidang_usaha', 'Budidaya Air Tawar')
         ->assertCanSeeTableRecords([$kelompok])
         ->assertSee('KUSUKA-RAHASIA-01');
+});
+
+test('lacak status pendaftaran menyinkronkan status secara realtime mengikuti perubahan di sistem', function () {
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Realtime Bontang',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Nila',
+        'status' => 'Aktif',
+    ]);
+
+    $pelaku = PelakuUsaha::create([
+        'nik' => '6474019900112233',
+        'nama' => 'Ketua Realtime',
+        'profesi_id' => $ketuaProfesi->id,
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelaku->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    $riwayat = RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Verifikasi Staf',
+    ]);
+
+    $component = Livewire::test(CekStatusRegistrasi::class)
+        ->set('nik', '6474019900112233')
+        ->call('cari')
+        ->assertSet('hasil.status', 'Verifikasi Staf')
+        ->assertSee('wire:poll.5s="refreshStatus"', false);
+
+    // Ubah status di sistem ke Persetujuan Kabid -> refreshStatus langsung sinkron
+    $riwayat->update(['status_pengajuan' => 'Persetujuan Kabid']);
+
+    $component->call('refreshStatus')
+        ->assertSet('hasil.status', 'Persetujuan Kabid');
+
+    // Ubah status di sistem ke Selesai (disetujui Kadis) -> refreshStatus langsung sinkron
+    $riwayat->update([
+        'status_pengajuan' => 'Selesai',
+        'tanggal_ttd_kadis' => now(),
+        'nomor_sk' => '523/777/DKP3/2026',
+        'nomor_kartu_kusuka' => 'KUSUKA-RT-777',
+    ]);
+
+    $component->call('refreshStatus')
+        ->assertSet('hasil.status', 'Selesai')
+        ->assertSet('hasil.is_approved_by_kadis', true)
+        ->assertSet('hasil.nomor_kartu_kusuka', 'KUSUKA-RT-777');
+});
+
+test('staf menginput data SK dan KUSUKA sedangkan kabid dan kadis hanya approve tanpa catatan', function () {
+    $staf = User::where('email', 'staf@dkp3.bontang.go.id')->first();
+    $kabid = User::where('email', 'kabid@dkp3.bontang.go.id')->first();
+    $kadis = User::where('email', 'kadis@dkp3.bontang.go.id')->first();
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+
+    $kelompok = Kelompok::create([
+        'nama_kelompok' => 'Pokdakan Alur Baru',
+        'bidang_usaha' => 'Pembesaran',
+        'jenis_usaha' => 'Ikan Lele',
+        'status' => 'Aktif',
+    ]);
+
+    $pelakuKetua = PelakuUsaha::create([
+        'nik' => '6474012233445566',
+        'nama' => 'Ketua Alur Baru',
+        'profesi_id' => $ketuaProfesi->id,
+    ]);
+
+    AnggotaKelompok::create([
+        'kelompok_id' => $kelompok->id,
+        'pelaku_usaha_id' => $pelakuKetua->id,
+        'jabatan' => 'Ketua',
+    ]);
+
+    $riwayat = RiwayatRegistrasi::create([
+        'kelompok_id' => $kelompok->id,
+        'jenis_permohonan' => 'Registrasi Baru',
+        'tanggal_pengajuan' => now(),
+        'status_pengajuan' => 'Verifikasi Staf',
+    ]);
+
+    // 1. Staf verifikasi & input Nomor SK + Nomor Kartu KUSUKA
+    $this->actingAs($staf);
+    Livewire::test(ListRiwayatRegistrasis::class)
+        ->callAction(TestAction::make('verifikasi_staf')->table($riwayat), [
+            'nomor_sk' => '523/321/DKP3-PB/2026',
+            'nomor_kartu_kusuka' => 'KUSUKA-STAF-321',
+            'catatan_staf' => 'Lengkap sesuai syarat.',
+        ])
+        ->assertHasNoFormErrors();
+
+    expect($riwayat->fresh()->status_pengajuan)->toBe('Persetujuan Kabid')
+        ->and($riwayat->fresh()->nomor_sk)->toBe('523/321/DKP3-PB/2026')
+        ->and($riwayat->fresh()->nomor_kartu_kusuka)->toBe('KUSUKA-STAF-321');
+
+    // 2. Kabid hanya approve (tanpa input / catatan)
+    $this->actingAs($kabid);
+    Livewire::test(ListRiwayatRegistrasis::class)
+        ->callAction(TestAction::make('persetujuan_kabid')->table($riwayat));
+
+    expect($riwayat->fresh()->status_pengajuan)->toBe('Menunggu TTD Kadis')
+        ->and($riwayat->fresh()->tanggal_persetujuan_kabid)->not->toBeNull()
+        ->and($riwayat->fresh()->catatan_kabid)->toBeNull();
+
+    // 3. Kepala Dinas hanya approve & sahkan (tanpa input / catatan)
+    $this->actingAs($kadis);
+    Livewire::test(ListRiwayatRegistrasis::class)
+        ->callAction(TestAction::make('ttd_kadis')->table($riwayat));
+
+    expect($riwayat->fresh()->status_pengajuan)->toBe('Selesai')
+        ->and($riwayat->fresh()->tanggal_ttd_kadis)->not->toBeNull()
+        ->and($kelompok->fresh()->no_registrasi)->toBe('523/321/DKP3-PB/2026')
+        ->and($kelompok->fresh()->tanggal_pengesahan)->not->toBeNull()
+        ->and($kelompok->fresh()->isApprovedByKadis())->toBeTrue()
+        ->and($pelakuKetua->fresh()->no_kartu_kusuka)->toBe('KUSUKA-STAF-321');
 });

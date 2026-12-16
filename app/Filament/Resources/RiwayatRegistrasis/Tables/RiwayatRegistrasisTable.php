@@ -104,30 +104,53 @@ class RiwayatRegistrasisTable
             ->recordActions([
                 ActionGroup::make([
                     // ==========================================
-                    // TAHAP 1: Verifikasi Berkas oleh Staf Kantor
+                    // TAHAP 1: Verifikasi Berkas & Input SK/KUSUKA oleh Staf Kantor
                     // ==========================================
                     Action::make('verifikasi_staf')
-                        ->label('1. Verifikasi Berkas (Staf Kantor)')
+                        ->label('1. Verifikasi & Input Data (Staf)')
                         ->icon('heroicon-o-clipboard-document-check')
                         ->color('info')
-                        ->modalHeading('Verifikasi Berkas Kantor oleh Staf Pembudidaya')
-                        ->modalDescription('Periksa kelengkapan administrasi berkas legalitas dan data pengurus kelompok.')
+                        ->modalHeading('Verifikasi Berkas & Lengkapi Data Pengesahan (Staf)')
+                        ->modalDescription('Periksa berkas legalitas dan lengkapi Nomor SK, File SK, Nomor Kartu KUSUKA, serta File Kartu KUSUKA sebelum diteruskan ke Kabid dan Kepala Dinas untuk disetujui.')
                         ->form([
-                            Textarea::make('catatan_staf')
-                                ->label('Catatan Verifikasi Berkas Kantor')
-                                ->placeholder('Contoh: Berkas berita acara, SK kelurahan, dan data personil lengkap & memenuhi syarat.')
+                            TextInput::make('nomor_sk')
+                                ->label('Nomor SK Registrasi Pokdakan')
+                                ->placeholder('Contoh: 523/014/DKP3-PB/2026')
+                                ->default(fn ($record) => $record->nomor_sk)
                                 ->required(),
+                            FileUpload::make('berkas_sk_final')
+                                ->label('File SK Resmi (PDF / Gambar)')
+                                ->disk('public')
+                                ->directory('sk_final')
+                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
+                            TextInput::make('nomor_kartu_kusuka')
+                                ->label('Nomor Kartu KUSUKA')
+                                ->placeholder('Contoh: KUSUKA-6474-2026-0001')
+                                ->default(fn ($record) => $record->nomor_kartu_kusuka),
+                            FileUpload::make('berkas_kartu_kusuka')
+                                ->label('File Kartu KUSUKA (PDF / Gambar)')
+                                ->disk('public')
+                                ->directory('kartu_kusuka')
+                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
+                            Textarea::make('catatan_staf')
+                                ->label('Catatan Verifikasi Staf (Opsional)')
+                                ->placeholder('Contoh: Berkas berita acara, SK kelurahan, dan data personil lengkap & memenuhi syarat.')
+                                ->default(fn ($record) => $record->catatan_staf),
                         ])
                         ->action(function ($record, array $data) {
                             $record->update([
                                 'status_pengajuan' => 'Persetujuan Kabid',
-                                'catatan_staf' => $data['catatan_staf'],
+                                'nomor_sk' => $data['nomor_sk'],
+                                'berkas_sk_final' => $data['berkas_sk_final'] ?? $record->berkas_sk_final,
+                                'nomor_kartu_kusuka' => $data['nomor_kartu_kusuka'] ?? $record->nomor_kartu_kusuka,
+                                'berkas_kartu_kusuka' => $data['berkas_kartu_kusuka'] ?? $record->berkas_kartu_kusuka,
+                                'catatan_staf' => $data['catatan_staf'] ?? null,
                                 'tanggal_verifikasi_staf' => now(),
                             ]);
 
                             Notification::make()
-                                ->title('Berkas Dinyatakan Lengkap')
-                                ->body('Status diteruskan ke Kepala Bidang (Kabid) untuk persetujuan.')
+                                ->title('Berkas Diverifikasi & Data Dilengkapi Staf')
+                                ->body('Status diteruskan ke Kepala Bidang (Kabid) untuk persetujuan (approve).')
                                 ->success()
                                 ->send();
                         })
@@ -136,30 +159,25 @@ class RiwayatRegistrasisTable
                         ),
 
                     // ==========================================
-                    // TAHAP 2: Telaah & Persetujuan oleh Kabid
+                    // TAHAP 2: Approve oleh Kepala Bidang (Tanpa Catatan)
                     // ==========================================
                     Action::make('persetujuan_kabid')
-                        ->label('2. Setujui Pengajuan (Kabid)')
+                        ->label('2. Approve (Kabid)')
                         ->icon('heroicon-o-shield-check')
                         ->color('primary')
-                        ->modalHeading('Persetujuan Kepala Bidang Perikanan Budidaya')
-                        ->modalDescription('Apakah data dan berkas Pokdakan ini telah memenuhi kelayakan untuk diajukan penandatanganan ke Kepala Dinas?')
-                        ->form([
-                            Textarea::make('catatan_kabid')
-                                ->label('Disposisi / Catatan Persetujuan Kabid')
-                                ->placeholder('Contoh: Disetujui. Teruskan ke Kepala Dinas untuk penandatanganan SK.')
-                                ->required(),
-                        ])
-                        ->action(function ($record, array $data) {
+                        ->requiresConfirmation()
+                        ->modalHeading('Persetujuan Kepala Bidang')
+                        ->modalDescription(fn ($record): string => 'Apakah Anda menyetujui pengajuan pendaftaran Pokdakan "'.($record->kelompok?->nama_kelompok ?? '-').'" untuk diteruskan ke Kepala Dinas?')
+                        ->modalSubmitActionLabel('Ya, Approve')
+                        ->action(function ($record) {
                             $record->update([
                                 'status_pengajuan' => 'Menunggu TTD Kadis',
-                                'catatan_kabid' => $data['catatan_kabid'],
                                 'tanggal_persetujuan_kabid' => now(),
                             ]);
 
                             Notification::make()
-                                ->title('Disetujui oleh Kabid')
-                                ->body('Pengajuan diteruskan ke Kepala Dinas untuk penandatanganan SK.')
+                                ->title('Disetujui oleh Kepala Bidang')
+                                ->body('Pengajuan diteruskan ke Kepala Dinas untuk persetujuan akhir.')
                                 ->success()
                                 ->send();
                         })
@@ -168,53 +186,32 @@ class RiwayatRegistrasisTable
                         ),
 
                     // ==========================================
-                    // TAHAP 3: Penandatanganan Kadis & Rekap
+                    // TAHAP 3: Approve / Pengesahan oleh Kepala Dinas (Tanpa Input & Tanpa Catatan)
                     // ==========================================
                     Action::make('ttd_kadis')
-                        ->label('3. TTD Kadis, Terbitkan SK & Kartu KUSUKA')
-                        ->icon('heroicon-o-pencil-square')
+                        ->label('3. Approve & Sahkan (Kepala Dinas)')
+                        ->icon('heroicon-o-check-badge')
                         ->color('success')
-                        ->modalHeading('Pengesahan Akhir: SK & Kartu KUSUKA')
-                        ->modalDescription('Masukkan Nomor SK, berkas SK yang telah ditandatangani Kadis, serta Nomor dan berkas Kartu KUSUKA untuk hasil akhir pendaftaran.')
-                        ->form([
-                            TextInput::make('nomor_sk')
-                                ->label('Nomor SK Registrasi Pokdakan')
-                                ->placeholder('Contoh: 523/014/DKP3-PB/2026')
-                                ->required(),
-                            FileUpload::make('berkas_sk_final')
-                                ->label('File SK Resmi (Sudah di-TTD Kadis)')
-                                ->disk('public')
-                                ->directory('sk_final')
-                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
-                            TextInput::make('nomor_kartu_kusuka')
-                                ->label('Nomor Kartu KUSUKA')
-                                ->placeholder('Contoh: KUSUKA-6474-2026-0001'),
-                            FileUpload::make('berkas_kartu_kusuka')
-                                ->label('File Kartu KUSUKA (PDF / Gambar)')
-                                ->disk('public')
-                                ->directory('kartu_kusuka')
-                                ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png']),
-                        ])
-                        ->action(function ($record, array $data) {
+                        ->requiresConfirmation()
+                        ->modalHeading('Persetujuan & Pengesahan Kepala Dinas')
+                        ->modalDescription(fn ($record): string => 'Setujui dan sahkan pendaftaran Pokdakan "'.($record->kelompok?->nama_kelompok ?? '-').'"? (No. SK: '.($record->nomor_sk ?: '-').', No. Kartu KUSUKA: '.($record->nomor_kartu_kusuka ?: '-').' — telah dilengkapi oleh Staf).')
+                        ->modalSubmitActionLabel('Ya, Approve & Sahkan')
+                        ->action(function ($record) {
                             $record->update([
                                 'status_pengajuan' => 'Selesai',
                                 'tanggal_ttd_kadis' => now(),
-                                'nomor_sk' => $data['nomor_sk'],
-                                'berkas_sk_final' => $data['berkas_sk_final'] ?? null,
-                                'nomor_kartu_kusuka' => $data['nomor_kartu_kusuka'] ?? null,
-                                'berkas_kartu_kusuka' => $data['berkas_kartu_kusuka'] ?? null,
                             ]);
 
                             // Update data kelompok
                             if ($record->kelompok) {
                                 $record->kelompok->update([
                                     'status' => 'Aktif',
-                                    'no_registrasi' => $data['nomor_sk'],
+                                    'no_registrasi' => $record->nomor_sk,
                                     'tanggal_pengesahan' => now(),
                                 ]);
                             }
 
-                            // Buat akun login untuk Ketua Kelompok
+                            // Buat akun login untuk Ketua Kelompok & sinkronkan Nomor Kartu KUSUKA yang telah diinput Staf
                             $ketua = AnggotaKelompok::where('kelompok_id', $record->kelompok_id)
                                 ->where(function ($q) {
                                     $q->where('jabatan', 'Ketua')
@@ -240,16 +237,16 @@ class RiwayatRegistrasisTable
                                 }
 
                                 $updatePayload = ['user_id' => $user->id];
-                                if (! empty($data['nomor_kartu_kusuka'])) {
-                                    $updatePayload['no_kartu_kusuka'] = $data['nomor_kartu_kusuka'];
+                                if (! empty($record->nomor_kartu_kusuka)) {
+                                    $updatePayload['no_kartu_kusuka'] = $record->nomor_kartu_kusuka;
                                 }
 
                                 $pelakuUsaha->update($updatePayload);
                             }
 
                             Notification::make()
-                                ->title('SK Pokdakan & Kartu KUSUKA Resmi Disahkan')
-                                ->body('Pengesahan selesai. Status kelompok AKTIF dan hasil akhir (SK, Kartu KUSUKA, Form & Excel) siap digunakan.')
+                                ->title('Pendaftaran Pokdakan Resmi Disetujui Kepala Dinas')
+                                ->body('Status kelompok kini AKTIF. Tanggal Pengesahan, Kartu KUSUKA, dan Cetak Formulir Barcode telah aktif.')
                                 ->success()
                                 ->send();
                         })

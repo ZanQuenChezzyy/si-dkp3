@@ -14,17 +14,36 @@ class CekStatusRegistrasi extends Component
     #[Validate('required|string|size:16')]
     public $nik;
 
+    public ?string $searchedNik = null;
+
+    public ?string $lastSyncedAt = null;
+
     public $hasil = null;
 
     public $errorMessage = '';
 
-    public function cari()
+    public function cari(): void
     {
         $this->validate();
+        $this->searchedNik = (string) $this->nik;
+        $this->loadStatusByNik($this->searchedNik);
+    }
+
+    public function refreshStatus(): void
+    {
+        if (empty($this->searchedNik)) {
+            return;
+        }
+
+        $this->loadStatusByNik($this->searchedNik);
+    }
+
+    protected function loadStatusByNik(string $nik): void
+    {
         $this->hasil = null;
         $this->errorMessage = '';
 
-        $pelakuUsaha = PelakuUsaha::where('nik', $this->nik)->first();
+        $pelakuUsaha = PelakuUsaha::with('user')->where('nik', $nik)->first();
 
         if (! $pelakuUsaha) {
             $this->errorMessage = 'NIK tidak ditemukan di sistem kami.';
@@ -38,19 +57,21 @@ class CekStatusRegistrasi extends Component
                 $q->where('jabatan', 'Ketua')
                     ->orWhere('jabatan', 'like', '%Ketua%');
             })
+            ->with('kelompok')
             ->first();
 
-        if (! $ketua) {
+        if (! $ketua || ! $ketua->kelompok) {
             $this->errorMessage = 'NIK ini tidak terdaftar sebagai Ketua Kelompok.';
 
             return;
         }
 
-        $kelompok = $ketua->kelompok;
+        $kelompok = $ketua->kelompok->fresh(['latestRiwayatRegistrasi']);
 
-        // Ambil riwayat pendaftaran terbaru
+        // Ambil riwayat pendaftaran terbaru secara realtime dari database
         $riwayat = RiwayatRegistrasi::where('kelompok_id', $kelompok->id)
-            ->orderBy('created_at', 'desc')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->first();
 
         if (! $riwayat) {
@@ -67,6 +88,7 @@ class CekStatusRegistrasi extends Component
             'status' => $riwayat->status_pengajuan,
             'tanggal' => $riwayat->tanggal_pengajuan,
             'tanggal_pengesahan' => $isApprovedByKadis ? ($kelompok->tanggal_pengesahan ?? $riwayat->tanggal_ttd_kadis) : null,
+            'updated_at' => $riwayat->updated_at?->format('d M Y, H:i:s'),
             'email' => $pelakuUsaha->user ? $pelakuUsaha->user->email : $pelakuUsaha->nik.'@pokdakan.bontang.go.id',
             'nik' => $pelakuUsaha->nik,
             'nomor_sk' => $isApprovedByKadis ? $riwayat->nomor_sk : null,
@@ -79,6 +101,8 @@ class CekStatusRegistrasi extends Component
             'catatan_penolakan' => $riwayat->catatan_penolakan,
             'status_kelompok' => $kelompok->status,
         ];
+
+        $this->lastSyncedAt = now()->format('H:i:s');
     }
 
     #[Layout('components.layouts.app')]

@@ -12,7 +12,7 @@ class ProfesiSeeder extends Seeder
      */
     public function run(): void
     {
-        $profesis = [
+        $jabatans = [
             [
                 'nama_profesi' => 'Ketua Pokdakan',
                 'deskripsi' => 'Ketua penanggung jawab kelompok pembudidaya ikan',
@@ -33,30 +33,10 @@ class ProfesiSeeder extends Seeder
                 'deskripsi' => 'Anggota kelompok pembudidaya ikan',
                 'is_active' => true,
             ],
-            [
-                'nama_profesi' => 'Pembudidaya Ikan',
-                'deskripsi' => 'Pelaku usaha budidaya perikanan air tawar / payau / laut',
-                'is_active' => true,
-            ],
-            [
-                'nama_profesi' => 'Nelayan Tangkap',
-                'deskripsi' => 'Pelaku penangkapan ikan di laut atau perairan umum',
-                'is_active' => true,
-            ],
-            [
-                'nama_profesi' => 'Pengolah Hasil Perikanan',
-                'deskripsi' => 'Pelaku pengolahan dan hilirisasi produk perikanan',
-                'is_active' => true,
-            ],
-            [
-                'nama_profesi' => 'Pemasar Hasil Perikanan',
-                'deskripsi' => 'Pelaku pemasaran dan distribusi komoditas perikanan',
-                'is_active' => true,
-            ],
         ];
 
-        foreach ($profesis as $item) {
-            Profesi::firstOrCreate(
+        foreach ($jabatans as $item) {
+            Profesi::updateOrCreate(
                 ['nama_profesi' => $item['nama_profesi']],
                 [
                     'deskripsi' => $item['deskripsi'],
@@ -64,5 +44,9 @@ class ProfesiSeeder extends Seeder
                 ]
             );
         }
+
+        // Nonaktifkan opsi lama di luar 4 jabatan inti Pokdakan
+        Profesi::whereNotIn('nama_profesi', Profesi::ALLOWED_JABATAN)
+            ->update(['is_active' => false]);
     }
 }

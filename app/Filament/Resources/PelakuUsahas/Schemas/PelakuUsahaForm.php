@@ -4,10 +4,12 @@ namespace App\Filament\Resources\PelakuUsahas\Schemas;
 
 use App\Models\Kelompok;
 use App\Models\PelakuUsaha;
+use App\Models\Profesi;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class PelakuUsahaForm
 {
@@ -29,7 +31,13 @@ class PelakuUsahaForm
                     ->required(),
                 Select::make('profesi_id')
                     ->label('Jabatan')
-                    ->relationship('jabatanProfesi', 'nama_profesi')
+                    ->relationship(
+                        name: 'jabatanProfesi',
+                        titleAttribute: 'nama_profesi',
+                        modifyQueryUsing: fn (Builder $query): Builder => $query
+                            ->where('is_active', true)
+                            ->whereIn('nama_profesi', Profesi::ALLOWED_JABATAN)
+                    )
                     ->searchable()
                     ->preload(),
                 TextInput::make('alamat_jalan'),

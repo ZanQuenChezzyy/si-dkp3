@@ -10,6 +10,14 @@ class Profesi extends Model
 {
     use HasFactory;
 
+    /** @var list<string> */
+    public const ALLOWED_JABATAN = [
+        'Ketua Pokdakan',
+        'Sekretaris',
+        'Bendahara',
+        'Anggota Pokdakan',
+    ];
+
     protected $guarded = [];
 
     protected $casts = [

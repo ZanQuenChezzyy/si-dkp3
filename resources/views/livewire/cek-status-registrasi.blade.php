@@ -76,7 +76,7 @@
                 $isApprovedByKadis = !empty($hasil['is_approved_by_kadis']);
             @endphp
 
-            <div class="bg-white/95 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200 dark:border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xl dark:shadow-2xl space-y-6 animate-fade-in-up">
+            <div wire:poll.5s="refreshStatus" class="bg-white/95 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200 dark:border-slate-800/80 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-xl dark:shadow-2xl space-y-6 animate-fade-in-up">
 
                 <!-- Hasil Top Header -->
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
@@ -88,6 +88,10 @@
                                     {{ $hasil['status_kelompok'] }}
                                 </span>
                             @endif
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                Realtime @if($lastSyncedAt) &bull; {{ $lastSyncedAt }} @endif
+                            </span>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                             Tanggal Pengajuan: <span class="text-slate-800 dark:text-slate-200 font-medium">{{ \Carbon\Carbon::parse($hasil['tanggal'])->format('d M Y') }}</span>
@@ -153,69 +157,69 @@
                     <!-- Desktop / Tablet Timeline (>= sm) -->
                     <div class="hidden sm:grid grid-cols-4 gap-3 relative">
                         <div class="flex flex-col items-center text-center">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum >= 1 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-md shadow-cyan-500/30' : 'bg-slate-200 dark:bg-slate-800 text-slate-500' }}">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum > 1 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/30' : 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 ring-4 ring-cyan-500/30 animate-pulse' }}">
                                 {{ $currentStepNum > 1 ? '✓' : '1' }}
                             </div>
-                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 1 ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-500' }}">Verifikasi Berkas</span>
+                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 1 ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-500' }}">Verifikasi Staf</span>
                             <span class="text-[10px] text-slate-500">Staf Kantor</span>
                         </div>
 
                         <div class="flex flex-col items-center text-center">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum >= 2 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-md shadow-cyan-500/30' : ($currentStepNum == 1 ? 'bg-cyan-50 dark:bg-cyan-950 border border-cyan-500 text-cyan-700 dark:text-cyan-400 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum > 2 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/30' : ($currentStepNum === 2 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 ring-4 ring-cyan-500/30 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">
                                 {{ $currentStepNum > 2 ? '✓' : '2' }}
                             </div>
-                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 2 ? 'text-cyan-700 dark:text-cyan-300' : ($currentStepNum == 1 ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-500') }}">Persetujuan</span>
-                            <span class="text-[10px] text-slate-500">Kabid</span>
+                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 2 ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-500' }}">Persetujuan Kabid</span>
+                            <span class="text-[10px] text-slate-500">Kepala Bidang</span>
                         </div>
 
                         <div class="flex flex-col items-center text-center">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum >= 3 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-md shadow-cyan-500/30' : ($currentStepNum == 2 ? 'bg-cyan-50 dark:bg-cyan-950 border border-cyan-500 text-cyan-700 dark:text-cyan-400 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum > 3 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/30' : ($currentStepNum === 3 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 ring-4 ring-cyan-500/30 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">
                                 {{ $currentStepNum > 3 ? '✓' : '3' }}
                             </div>
-                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 3 ? 'text-cyan-700 dark:text-cyan-300' : ($currentStepNum == 2 ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-500') }}">Pengesahan SK</span>
+                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 3 ? 'text-cyan-700 dark:text-cyan-300' : 'text-slate-500' }}">Menunggu TTD Kadis</span>
                             <span class="text-[10px] text-slate-500">Kepala Dinas</span>
                         </div>
 
                         <div class="flex flex-col items-center text-center">
-                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum >= 4 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/30' : ($currentStepNum == 3 ? 'bg-cyan-50 dark:bg-cyan-950 border border-cyan-500 text-cyan-700 dark:text-cyan-400 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold mb-2 transition-all {{ $currentStepNum >= 4 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/30' : 'bg-slate-200 dark:bg-slate-800 text-slate-500' }}">
                                 {{ $currentStepNum >= 4 ? '✓' : '4' }}
                             </div>
-                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 4 ? 'text-emerald-700 dark:text-emerald-300' : ($currentStepNum == 3 ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-500') }}">SK &amp; Kartu KUSUKA</span>
-                            <span class="text-[10px] text-slate-500">Hasil Akhir</span>
+                            <span class="text-[11px] font-semibold {{ $currentStepNum >= 4 ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500' }}">Selesai</span>
+                            <span class="text-[10px] text-slate-500">SK &amp; Kartu KUSUKA</span>
                         </div>
                     </div>
 
                     <!-- Mobile Vertical Stepper (< sm) -->
                     <div class="sm:hidden space-y-3">
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum == 1 ? 'ring-1 ring-cyan-500/40' : '' }}">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum >= 1 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-500' }}">1</span>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum === 1 ? 'ring-1 ring-cyan-500/50' : '' }}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum > 1 ? 'bg-emerald-600 text-white' : 'bg-cyan-600 text-white animate-pulse' }}">{{ $currentStepNum > 1 ? '✓' : '1' }}</span>
                             <div class="text-xs">
-                                <p class="font-bold text-slate-900 dark:text-white">1. Verifikasi Berkas (Staf Kantor)</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Pemeriksaan kelengkapan formulir dan dokumen legalitas.</p>
+                                <p class="font-bold text-slate-900 dark:text-white">1. Verifikasi Staf</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Pemeriksaan berkas &amp; kelengkapan SK/KUSUKA oleh Staf Kantor.</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum == 2 ? 'ring-1 ring-cyan-500/40' : '' }}">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum >= 2 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950' : ($currentStepNum == 1 ? 'bg-cyan-50 dark:bg-cyan-950 border border-cyan-500 text-cyan-700 dark:text-cyan-400 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">2</span>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum === 2 ? 'ring-1 ring-cyan-500/50' : '' }}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum > 2 ? 'bg-emerald-600 text-white' : ($currentStepNum === 2 ? 'bg-cyan-600 text-white animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">{{ $currentStepNum > 2 ? '✓' : '2' }}</span>
                             <div class="text-xs">
                                 <p class="font-bold text-slate-900 dark:text-white">2. Persetujuan Kabid</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Rekomendasi penerbitan SK resmi.</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Menunggu persetujuan Kepala Bidang.</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum == 3 ? 'ring-1 ring-cyan-500/40' : '' }}">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum >= 3 ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950' : ($currentStepNum == 2 ? 'bg-cyan-50 dark:bg-cyan-950 border border-cyan-500 text-cyan-700 dark:text-cyan-400 animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">3</span>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum === 3 ? 'ring-1 ring-cyan-500/50' : '' }}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum > 3 ? 'bg-emerald-600 text-white' : ($currentStepNum === 3 ? 'bg-cyan-600 text-white animate-pulse' : 'bg-slate-200 dark:bg-slate-800 text-slate-500') }}">{{ $currentStepNum > 3 ? '✓' : '3' }}</span>
                             <div class="text-xs">
-                                <p class="font-bold text-slate-900 dark:text-white">3. Penandatanganan SK (Kepala Dinas)</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Pengesahan resmi Dinas Ketahanan Pangan, Perikanan, dan Pertanian Kota Bontang.</p>
+                                <p class="font-bold text-slate-900 dark:text-white">3. Menunggu TTD Kadis</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Menunggu persetujuan &amp; pengesahan Kepala Dinas.</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum == 4 ? 'ring-1 ring-cyan-500/40' : '' }}">
-                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum >= 4 ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-500' }}">4</span>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 {{ $currentStepNum >= 4 ? 'ring-1 ring-emerald-500/50' : '' }}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold {{ $currentStepNum >= 4 ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-500' }}">{{ $currentStepNum >= 4 ? '✓' : '4' }}</span>
                             <div class="text-xs">
-                                <p class="font-bold text-slate-900 dark:text-white">4. SK &amp; Kartu KUSUKA Terbit (Selesai)</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelompok aktif, SK dan Kartu KUSUKA tersedia beserta output Formulir &amp; Excel.</p>
+                                <p class="font-bold text-slate-900 dark:text-white">4. Selesai (SK &amp; Kartu KUSUKA Terbit)</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Kelompok aktif, SK, Kartu KUSUKA, dan cetak formulir tersedia.</p>
                             </div>
                         </div>
                     </div>

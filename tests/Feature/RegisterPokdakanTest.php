@@ -9,6 +9,8 @@ use App\Models\Profesi;
 use App\Models\RiwayatRegistrasi;
 use Database\Seeders\ProfesiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -72,7 +74,11 @@ function buatEmpatPersonilValid(int $ketuaProfesiId, int $anggotaProfesiId): arr
     ];
 }
 
-test('halaman registrasi pokdakan dapat dibuka dan menampilkan select air tawar, no bpjs, jabatan, dan sinkron tema', function () {
+test('halaman registrasi hanya menampilkan 4 opsi jabatan inti, air tawar, no bpjs, dan sinkron tema', function () {
+    // Tambahkan profesi lama ke database untuk memastikan tidak ikut tampil di opsi pilih jabatan
+    Profesi::firstOrCreate(['nama_profesi' => 'Nelayan Tangkap'], ['is_active' => true]);
+    Profesi::firstOrCreate(['nama_profesi' => 'Pengolah Hasil Perikanan'], ['is_active' => true]);
+
     $response = $this->get('/register');
 
     $response->assertStatus(200)
@@ -83,6 +89,12 @@ test('halaman registrasi pokdakan dapat dibuka dan menampilkan select air tawar,
         ->assertSee('-- Pilih Jenis Usaha / Komoditas --')
         ->assertSee('-- Pilih Komoditas Budidaya --')
         ->assertSee('No. BPJS Ketenagakerjaan')
+        ->assertSee('Ketua Pokdakan')
+        ->assertSee('Sekretaris')
+        ->assertSee('Bendahara')
+        ->assertSee('Anggota Pokdakan')
+        ->assertDontSee('Nelayan Tangkap')
+        ->assertDontSee('Pengolah Hasil Perikanan')
         ->assertSee('Ikan Nila')
         ->assertSee('Ikan Gurame')
         ->assertDontSee('Budidaya Air Laut')
@@ -93,18 +105,25 @@ test('halaman registrasi pokdakan dapat dibuka dan menampilkan select air tawar,
         ->assertSee('Daftar Luasan Kolam Budidaya');
 });
 
-test('validasi langkah 1 mewajibkan isi manual jika bidang usaha atau jenis usaha memilih Lainnya', function () {
+test('validasi langkah 1 mewajibkan rt, kelurahan, dan isi manual jika memilih Lainnya', function () {
     Livewire::test(RegisterPokdakan::class)
         ->set('nama_kelompok', 'Pokdakan Uji Lainnya')
         ->set('bidang_usaha', 'Lainnya')
         ->set('bidang_usaha_lainnya', '')
         ->set('jenis_usaha', 'Lainnya')
         ->set('jenis_usaha_lainnya', '')
+        ->set('rt_kelompok', '')
+        ->set('kelurahan_kelompok', '')
         ->call('nextStep')
-        ->assertHasErrors(['bidang_usaha_lainnya', 'jenis_usaha_lainnya']);
+        ->assertHasErrors([
+            'bidang_usaha_lainnya',
+            'jenis_usaha_lainnya',
+            'rt_kelompok',
+            'kelurahan_kelompok',
+        ]);
 });
 
-test('validasi mewajibkan minimal 4 personil dan minimal satu personil dengan jabatan ketua', function () {
+test('validasi langkah 2 mewajibkan minimal 4 personil, ketua, serta no kk, rt, dan kelurahan', function () {
     $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
     $anggotaProfesi = Profesi::where('nama_profesi', 'like', '%Anggota%')->first();
 
@@ -113,28 +132,38 @@ test('validasi mewajibkan minimal 4 personil dan minimal satu personil dengan ja
         ->set('nama_kelompok', 'Kelompok Kurang Personil')
         ->set('bidang_usaha', 'Pembesaran')
         ->set('jenis_usaha', 'Ikan Nila')
+        ->set('rt_kelompok', '01')
+        ->set('kelurahan_kelompok', 'Tanjung Laut')
         ->call('nextStep')
         ->assertSet('currentStep', 2)
         ->set('anggota', [
             [
                 'nik' => '1234567890123456',
-                'no_kk' => '1234567890123456',
+                'no_kk' => '',
+                'no_bpjs_ketenagakerjaan' => '',
                 'nama' => 'Budi Santoso',
                 'profesi_id' => $ketuaProfesi->id,
                 'no_hp' => '081234567890',
                 'alamat_jalan' => 'Jl. Ikan Mas',
-                'rt' => '01',
-                'kelurahan' => 'Bontang Lestari',
+                'rt' => '',
+                'kelurahan' => '',
             ],
         ])
         ->call('nextStep')
-        ->assertHasErrors(['anggota']);
+        ->assertHasErrors([
+            'anggota',
+            'anggota.0.no_kk',
+            'anggota.0.rt',
+            'anggota.0.kelurahan',
+        ]);
 
     // 4 personil tapi tanpa Ketua -> error
     Livewire::test(RegisterPokdakan::class)
         ->set('nama_kelompok', 'Kelompok Tanpa Ketua')
         ->set('bidang_usaha', 'Pembesaran')
         ->set('jenis_usaha', 'Ikan Nila')
+        ->set('rt_kelompok', '01')
+        ->set('kelurahan_kelompok', 'Tanjung Laut')
         ->call('nextStep')
         ->assertSet('currentStep', 2)
         ->set('anggota', buatEmpatPersonilValid($anggotaProfesi->id, $anggotaProfesi->id))
@@ -150,6 +179,8 @@ test('validasi langkah 3 mewajibkan data daftar luasan kolam budidaya dan komodi
         ->set('nama_kelompok', 'Pokdakan Kolam Uji')
         ->set('bidang_usaha', 'Pembesaran')
         ->set('jenis_usaha', 'Ikan Nila')
+        ->set('rt_kelompok', '02')
+        ->set('kelurahan_kelompok', 'Tanjung Laut')
         ->call('nextStep')
         ->assertSet('currentStep', 2)
         ->set('anggota', buatEmpatPersonilValid($ketuaProfesi->id, $anggotaProfesi->id))
@@ -168,7 +199,42 @@ test('validasi langkah 3 mewajibkan data daftar luasan kolam budidaya dan komodi
         ->assertHasErrors(['kolam.0.komoditas_budidaya_lainnya']);
 });
 
-test('registrasi pokdakan berhasil menyimpan opsi Lainnya, 4 personil, kolam budidaya, dan menampilkan modal sukses besar', function () {
+test('validasi langkah 4 mewajibkan semua 4 berkas dokumen legalitas diunggah', function () {
+    $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
+    $anggotaProfesi = Profesi::where('nama_profesi', 'like', '%Anggota%')->first();
+
+    Livewire::test(RegisterPokdakan::class)
+        ->set('nama_kelompok', 'Pokdakan Tanpa Berkas')
+        ->set('bidang_usaha', 'Pembesaran')
+        ->set('jenis_usaha', 'Ikan Nila')
+        ->set('rt_kelompok', '02')
+        ->set('kelurahan_kelompok', 'Tanjung Laut')
+        ->call('nextStep')
+        ->set('anggota', buatEmpatPersonilValid($ketuaProfesi->id, $anggotaProfesi->id))
+        ->call('nextStep')
+        ->set('kolam', [
+            [
+                'nama_kolam' => 'Kolam 1',
+                'luas_kolam' => '100',
+                'komoditas_budidaya' => 'Ikan Nila',
+                'komoditas_budidaya_lainnya' => '',
+                'rata_rata_produksi_per_bulan' => '200',
+            ],
+        ])
+        ->call('nextStep')
+        ->assertSet('currentStep', 4)
+        ->call('submit')
+        ->assertHasErrors([
+            'berkas_berita_acara',
+            'berkas_sk_kelurahan',
+            'berkas_keterangan_usaha',
+            'berkas_profil_dokumentasi',
+        ]);
+});
+
+test('registrasi pokdakan berhasil menyimpan opsi Lainnya, 4 personil, kolam budidaya, semua berkas legalitas, dan menampilkan modal sukses besar', function () {
+    Storage::fake('public');
+
     $ketuaProfesi = Profesi::where('nama_profesi', 'like', '%Ketua%')->first();
     $anggotaProfesi = Profesi::where('nama_profesi', 'like', '%Anggota%')->first();
 
@@ -205,6 +271,10 @@ test('registrasi pokdakan berhasil menyimpan opsi Lainnya, 4 personil, kolam bud
         ])
         ->call('nextStep')
         ->assertSet('currentStep', 4)
+        ->set('berkas_berita_acara', UploadedFile::fake()->create('berita_acara.pdf', 100, 'application/pdf'))
+        ->set('berkas_sk_kelurahan', UploadedFile::fake()->create('sk_kelurahan.pdf', 100, 'application/pdf'))
+        ->set('berkas_keterangan_usaha', UploadedFile::fake()->create('ket_usaha.pdf', 100, 'application/pdf'))
+        ->set('berkas_profil_dokumentasi', UploadedFile::fake()->create('profil.pdf', 100, 'application/pdf'))
         ->call('submit')
         ->assertHasNoErrors()
         ->assertSet('showSuccessModal', true)
@@ -236,10 +306,14 @@ test('registrasi pokdakan berhasil menyimpan opsi Lainnya, 4 personil, kolam bud
         ->and($kolams[1]->nama_kolam)->toBe('Kolam Terpal 2')
         ->and($kolams[1]->komoditas_budidaya)->toBe('Ikan Gurame Super');
 
-    // Verifikasi Riwayat Registrasi masuk tahap 1: Verifikasi Staf Kantor
+    // Verifikasi Riwayat Registrasi masuk tahap 1 dengan semua berkas tersimpan
     $riwayat = RiwayatRegistrasi::where('kelompok_id', $kelompok->id)->first();
     expect($riwayat)->not->toBeNull()
-        ->and($riwayat->status_pengajuan)->toBe('Verifikasi Staf');
+        ->and($riwayat->status_pengajuan)->toBe('Verifikasi Staf')
+        ->and($riwayat->berkas_berita_acara)->not->toBeNull()
+        ->and($riwayat->berkas_sk_kelurahan)->not->toBeNull()
+        ->and($riwayat->berkas_keterangan_usaha)->not->toBeNull()
+        ->and($riwayat->berkas_profil_dokumentasi)->not->toBeNull();
 
     // Verifikasi cetak formulir masih diblokir (403) sebelum diverifikasi Kepala Dinas
     $this->get(route('pokdakan.formulir', $kelompok))
